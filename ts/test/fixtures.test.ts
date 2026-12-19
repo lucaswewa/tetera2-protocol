@@ -7,10 +7,33 @@ import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { describe, expect, it } from 'vitest'
-import { DecodeError, decodeHello } from '../src/index.js'
+import {
+  DecodeError,
+  decodeEntityId,
+  decodeFrame,
+  decodeHandle,
+  decodeVersion,
+  handleFromHex,
+} from '../src/index.js'
+import { toHex } from '../src/hex.js'
 
-/** The decoder for each message a fixture can name. A message missing here fails its fixtures. */
-const decoders = new Map<string, (bytes: Uint8Array) => unknown>([['hello', decodeHello]])
+/**
+ * The decoder for each message a fixture can name, its result as the descriptions write it: bytes
+ * as lowercase hex. A message missing here fails its fixtures.
+ */
+const decoders = new Map<string, (bytes: Uint8Array) => unknown>([
+  [
+    'frame',
+    (bytes) => {
+      const frame = decodeFrame(bytes)
+      return { ...frame, meta: toHex(frame.meta), body: toHex(frame.body) }
+    },
+  ],
+  ['handle', decodeHandle],
+  ['handle-text', handleFromHex],
+  ['entity-id', decodeEntityId],
+  ['version', decodeVersion],
+])
 
 /** What a fixture's bytes must do: decode to `value`, or be refused with the code `error`. */
 type Expected = { value: unknown } | { error: string }

@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "frame without the last byte of its body.",
+  "error": "truncated"
+}

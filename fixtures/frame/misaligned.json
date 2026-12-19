@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "A meta of 12 bytes, which would start the body off a multiple of 8. Its missing bytes are checked after.",
+  "error": "misaligned"
+}

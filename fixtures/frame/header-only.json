@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "The smallest frame: its header, with no meta and no body.",
+  "value": { "kind": 1, "major": 1, "minor": 0, "meta": "", "body": "" }
+}

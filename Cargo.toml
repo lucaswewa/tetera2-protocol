@@ -16,6 +16,8 @@ publish = false
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.11.3"
+# Property tests: only the `std` feature, so no forking, timeouts or bit sets.
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

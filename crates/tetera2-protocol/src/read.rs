@@ -30,10 +30,15 @@ impl<'a> Reader<'a> {
         Ok(taken)
     }
 
-    fn array<const N: usize>(&mut self) -> Result<[u8; N], DecodeError> {
+    /// The next `N` bytes, as an array.
+    pub(crate) fn array<const N: usize>(&mut self) -> Result<[u8; N], DecodeError> {
         let mut array = [0; N];
         array.copy_from_slice(self.take(N)?);
         Ok(array)
+    }
+
+    pub(crate) fn u8(&mut self) -> Result<u8, DecodeError> {
+        self.array().map(u8::from_le_bytes)
     }
 
     pub(crate) fn u16(&mut self) -> Result<u16, DecodeError> {
@@ -44,9 +49,8 @@ impl<'a> Reader<'a> {
         self.array().map(u32::from_le_bytes)
     }
 
-    /// The next `n` bytes, as UTF-8 text.
-    pub(crate) fn utf8(&mut self, n: usize) -> Result<&'a str, DecodeError> {
-        std::str::from_utf8(self.take(n)?).map_err(|_| DecodeError::InvalidUtf8)
+    pub(crate) fn u64(&mut self) -> Result<u64, DecodeError> {
+        self.array().map(u64::from_le_bytes)
     }
 
     /// Succeeds only if every byte was read.
@@ -64,9 +68,14 @@ mod tests {
 
     #[test]
     fn integers_are_little_endian() {
-        let mut reader = Reader::new(&[0x01, 0x02, 0x03, 0x04, 0x05, 0x06]);
-        assert_eq!(reader.u16(), Ok(0x0201));
-        assert_eq!(reader.u32(), Ok(0x0605_0403));
+        let mut reader = Reader::new(&[
+            0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e,
+            0x0f,
+        ]);
+        assert_eq!(reader.u8(), Ok(0x01));
+        assert_eq!(reader.u16(), Ok(0x0302));
+        assert_eq!(reader.u32(), Ok(0x0706_0504));
+        assert_eq!(reader.u64(), Ok(0x0f0e_0d0c_0b0a_0908));
         assert_eq!(reader.finish(), Ok(()));
     }
 

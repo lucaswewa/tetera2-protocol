@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "frame with one byte after its body: a frame is a whole message.",
+  "error": "trailing-bytes"
+}

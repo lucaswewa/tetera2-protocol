@@ -5,7 +5,7 @@ The data plane's contract, as bytes. Each fixture is a message's bytes and a des
 ## A fixture
 
 - **Two files with one name:** `<name>.bin`, the bytes, and `<name>.json`, their description.
-  - A fixture's name is its path under `fixtures/` without the extension, with `/` between folders: `hello` now, later such as `frame/bad-magic`.
+  - A fixture's name is its path under `fixtures/` without the extension, with `/` between folders, such as `frame/bad-magic`. Each message's fixtures are in a folder of their own.
 - **The description** is a JSON object with these fields, and no others:
 
   | Field | |
@@ -16,7 +16,9 @@ The data plane's contract, as bytes. Each fixture is a message's bytes and a des
   | `error` | instead of `value`: the code of the error the bytes are refused with |
 
   Exactly one of `value` and `error`.
-- **A value is plain JSON.** Integers past 2<sup>53</sup>, which a JavaScript number can't hold exactly, have no form yet: P2.1's `Version`, a `u64`, decides it.
+- **A value is plain JSON:**
+  - integers are numbers. Every integer of the protocol fits a JavaScript number exactly: ids and versions stop at 2<sup>53</sup> − 1 ([`docs/protocol.md`](../docs/protocol.md), Names);
+  - bytes, such as a frame's meta and body, are their lowercase hex, two digits a byte.
 
 ## The error codes
 
@@ -26,7 +28,24 @@ Each way bytes can be wrong has a code, the same on both sides: `DecodeError::co
 |---|---|
 | `truncated` | end before the message does |
 | `trailing-bytes` | go on after the message |
-| `invalid-utf8` | hold a text that isn't UTF-8 |
+| `bad-magic` | don't start with a frame's magic |
+| `unknown-kind` | are a frame of kind 0, or of a kind the reader doesn't know |
+| `unknown-version` | are a frame of major 0, or of a major of its kind the reader doesn't know |
+| `misaligned` | are a frame whose meta isn't a multiple of 8 bytes long |
+| `out-of-range` | hold a number past its field: an id or a version past 2<sup>53</sup> − 1 |
+| `invalid-handle` | are a handle's text that isn't 64 lowercase hex digits |
+
+## The messages
+
+| Message | The bytes | Its value |
+|---|---|---|
+| `frame` | a frame, of any kind ([`docs/protocol.md`](../docs/protocol.md), Frames) | `kind`, `major`, `minor`, `meta` and `body`: the frame split, neither its meta nor its body read |
+| `handle` | a handle's 32 bytes | its text |
+| `handle-text` | a handle's text, as its bytes: 64 lowercase hex digits | its text |
+| `entity-id` | an id, a little-endian `u64` | the id |
+| `version` | a version, a little-endian `u64` | the version |
+
+The kinds of frame each get their own message, and their own folder, when a phase adds them.
 
 ## The harnesses
 
@@ -44,4 +63,3 @@ Each way bytes can be wrong has a code, the same on both sides: `DecodeError::co
 
 - **A released fixture never changes.** A new encoding gets a new version and new fixtures; readers keep decoding the old ones for as long as they're supported.
 - **The bytes are binary to Git** (`.gitattributes`), so no checkout changes them.
-- **`hello` isn't part of the data plane.** It proves the harnesses until the first real messages, in P2.1; its layout is in `crates/tetera2-protocol/src/hello.rs` and `ts/src/hello.ts`.

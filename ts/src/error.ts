@@ -2,7 +2,15 @@
  * The code of each way bytes can be wrong: the same as the Rust crate's `DecodeError::code()`, and
  * the one a fixture names when its bytes must be refused (fixtures/README.md).
  */
-export type DecodeErrorCode = 'truncated' | 'trailing-bytes' | 'invalid-utf8'
+export type DecodeErrorCode =
+  | 'truncated'
+  | 'trailing-bytes'
+  | 'bad-magic'
+  | 'unknown-kind'
+  | 'unknown-version'
+  | 'misaligned'
+  | 'out-of-range'
+  | 'invalid-handle'
 
 /** Why bytes were refused. */
 export class DecodeError extends Error {

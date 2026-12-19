@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use serde_json::{Map, Value};
-use tetera2_protocol::{DecodeError, hello};
+use tetera2_protocol::{DecodeError, EntityId, Frame, Handle, Version};
 
 /// The decoder for each message a fixture can name, its result as JSON. `None` for a message this
 /// side can't decode, which fails the fixture.
@@ -15,10 +15,14 @@ fn decode(message: &str, bytes: &[u8]) -> Option<Result<Value, DecodeError>> {
     fn json(decoded: impl Serialize) -> Value {
         serde_json::to_value(decoded).expect("a decoded message serializes")
     }
-    match message {
-        "hello" => Some(hello::decode(bytes).map(json)),
-        _ => None,
-    }
+    Some(match message {
+        "frame" => Frame::decode(bytes).map(json),
+        "handle" => Handle::decode(bytes).map(json),
+        "handle-text" => Handle::from_hex(bytes).map(json),
+        "entity-id" => EntityId::decode(bytes).map(json),
+        "version" => Version::decode(bytes).map(json),
+        _ => return None,
+    })
 }
 
 /// What a fixture's bytes must do.

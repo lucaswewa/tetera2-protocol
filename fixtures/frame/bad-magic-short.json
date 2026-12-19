@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "3 bytes, already not the magic's at the third: bad-magic before truncated.",
+  "error": "bad-magic"
+}

@@ -1,0 +1,5 @@
+{
+  "message": "version",
+  "about": "2^53 − 1, the largest version: the largest integer a JavaScript number holds exactly.",
+  "value": 9007199254740991
+}
