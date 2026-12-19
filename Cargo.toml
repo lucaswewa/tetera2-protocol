@@ -3,8 +3,9 @@ resolver = "3"
 members = ["crates/*", "xtask"]
 
 [workspace.package]
-# 0.0.0 until the first release, 0.1.0, in P2.6.
-version = "0.0.0"
+# The crate's and the package's version, in ts/package.json too, which a release's tag names
+# (CLAUDE.md, Releases). The protocol's version is its major and minor (docs/protocol.md).
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
 repository = "https://github.com/lucaswewa/tetera2-protocol"

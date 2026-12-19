@@ -1,6 +1,6 @@
 {
   "name": "@tetera2/protocol",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "tetera2's data plane in TypeScript: its messages, tested against the same fixtures as the Rust crate.",
   "type": "module",
