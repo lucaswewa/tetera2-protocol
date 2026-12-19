@@ -57,6 +57,25 @@ pub fn checks(root: &Path) -> Vec<Step> {
                 "--locked",
             ]),
         ),
+        // The codec in the renderer's wasm, under Node (docs/adr/0001-the-mesh-codec.md), in the
+        // test runner that `.cargo/config.toml` names. Only the codec's tests: the others read
+        // files, or use proptest, natively.
+        Step::run(
+            "cargo test: the codec, in wasm under Node",
+            cargo(&[
+                "test",
+                "--package",
+                "tetera2-protocol",
+                "--target",
+                "wasm32-unknown-unknown",
+                "--test",
+                "codec",
+                "--test",
+                "codec_version",
+                "--locked",
+            ]),
+        )
+        .needing("cargo build: the crate, for wasm32-unknown-unknown"),
         // Errors only, as in tetera2.
         Step::run(
             "cargo deny: licences, advisories, sources",

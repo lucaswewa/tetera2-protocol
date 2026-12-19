@@ -18,6 +18,14 @@ serde_json = "1.0.154"
 sha2 = "0.11.3"
 # Property tests: only the `std` feature, so no forking, timeouts or bit sets.
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+# meshoptimizer's codecs, in Rust (docs/adr/0001-the-mesh-codec.md): exactly this version, which the
+# tests hold to the C++. Without `simd`, it has no unsafe code.
+meshopt-pure = { version = "=1.3.0", default-features = false }
+# meshoptimizer's C++, the reference, for the tests natively.
+meshopt = "=0.7.0"
+# The tests in wasm, under Node: wasm-bindgen's test runner at the renderer's version of
+# wasm-bindgen, 0.2.130 (README.md, Setting up).
+wasm-bindgen-test = "=0.3.80"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
