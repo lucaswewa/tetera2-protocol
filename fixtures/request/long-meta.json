@@ -1,0 +1,5 @@
+{
+  "message": "request",
+  "about": "A request of minor 0 with 8 bytes more of meta, zeros: refused, so a frame has one encoding.",
+  "error": "trailing-bytes"
+}

@@ -1,0 +1,5 @@
+{
+  "message": "request",
+  "about": "A request with a body of one byte: a request has none.",
+  "error": "trailing-bytes"
+}

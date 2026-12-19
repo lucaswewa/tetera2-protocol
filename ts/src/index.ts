@@ -7,6 +7,8 @@
  *   lengths of its meta and its body (docs/protocol.md).
  * - **The subscription's messages,** JSON, read and checked: subscribing, resuming and resyncing,
  *   and what a change says.
+ * - **The data socket's frames,** read and written: requests, cancellations and responses. Its
+ *   client is the renderer's, in Rust, so this package keeps no account of requests in flight.
  * - **Fixtures are the contract:** every message has binary fixtures under `fixtures/`, which this
  *   package and the Rust crate are both tested against (fixtures/README.md).
  * - **A reader refuses what it doesn't know** rather than misread it: each way bytes can be wrong
@@ -15,6 +17,19 @@
  * @module
  */
 
+export {
+  DATA_KINDS,
+  type Cancel,
+  type Request,
+  type Response,
+  type Status,
+  decodeCancel,
+  decodeRequest,
+  decodeResponse,
+  encodeCancel,
+  encodeRequest,
+  encodeResponse,
+} from './data.js'
 export { DecodeError, type DecodeErrorCode } from './error.js'
 export { FRAME_HEADER_LENGTH, FRAME_MAGIC, type Frame, decodeFrame, encodeFrame } from './frame.js'
 export {

@@ -47,9 +47,10 @@ Nothing follows the body: a frame is a whole message, such as one WebSocket mess
 
 - **The magic starts with `0x89`,** which no UTF-8 text starts with: no JSON or other text is ever read as a frame, nor a frame as text. `T2P` reads in a hex dump.
 - **The kind and its major** say which decoder reads the meta and the body. A reader refuses a kind, or a major of it, that it doesn't know, rather than misread it.
-- **The minor is for additions.** A newer minor appends fields to the meta:
-  - a reader that knows an older minor reads the fields it knows and skips the rest, up to the meta's length;
-  - a reader that knows this minor reads every field, and refuses any byte after them that isn't zero.
+- **The minor is for additions.** A newer minor appends fields to the meta, after the older ones and their padding, so its meta is longer:
+  - a reader of an older minor reads the fields it knows, and skips the rest up to the meta's length. It refuses a newer minor's meta that isn't longer than its own as `truncated`, since the newer fields are missing;
+  - in its own minor, a reader takes the meta to be exactly its fields, then zeros to a multiple of 8. It refuses a longer meta as `trailing-bytes`, and padding that isn't zero as `unknown-value`. So a frame has one encoding;
+  - a new value of a field, such as a response's status, isn't an addition: an older reader would refuse it. It needs a new major.
 - **The two lengths split a frame without knowing its kind,** so a relay, a cache or a log can pass on what it can't read.
 - **The body starts at a multiple of 8** from the frame's start, so a reader can view it as `f32`, `f64`, `u32` or `u64` values without copying it.
 - **A body is at most 4 GiB − 1 bytes.** Bigger data is split into chunks, which a client pulls by level of detail (ADR-0002, decision 5).
@@ -58,10 +59,15 @@ Nothing follows the body: a frame is a whole message, such as one WebSocket mess
 
 ### The kinds
 
-None yet: the fixtures of `frame` hold any kind, since a frame splits without knowing its own. The data socket's come in P2.3, and mesh chunks in P2.5. Each kind gets a number here, and its layout below, when its phase adds it.
+Each kind gets a number here, and its layout in its own section, when its phase adds it. The fixtures of `frame` hold any kind, since a frame splits without knowing its own.
 
-| Kind | Name | Majors | Phase |
-|---:|---|---|---|
+| Kind | Name | Majors | Phase | |
+|---:|---|---|---|---|
+| 1 | request | 1 | P2.3 | [the data socket](#request-kind-1) |
+| 2 | cancel | 1 | P2.3 | [the data socket](#cancel-kind-2) |
+| 3 | response | 1 | P2.3 | [the data socket](#response-kind-3) |
+
+Mesh chunks come in P2.5.
 
 ### When a header is wrong
 
@@ -77,7 +83,17 @@ A reader checks a header in this order, and refuses it at the first check that f
 | 6 | there are 16 + *m* + *b* bytes: no fewer | `truncated` |
 | 7 | and no more | `trailing-bytes` |
 
-A reader of a given kind then refuses another kind as `unknown-kind`, and a major it doesn't know as `unknown-version`.
+A kind's reader then checks, in this order:
+
+| # | Check | Error |
+|---:|---|---|
+| 8 | the kind is its own | `unknown-kind` |
+| 9 | it knows the major | `unknown-version` |
+| 10 | the meta holds its fields, and in a newer minor more: no shorter | `truncated` |
+| 11 | in its own minor, no longer | `trailing-bytes` |
+| 12 | in its own minor, the padding is zeros | `unknown-value` |
+| 13 | each field, in order | its own errors |
+| 14 | the body is empty, but a response's with `ok` | `trailing-bytes` |
 
 ## JSON
 
@@ -174,3 +190,61 @@ A snapshot is content, JSON text under its handle: the topic's entities at a ver
 ```json
 { "topic": "scene", "version": 50, "entities": [] }
 ```
+
+## The data socket
+
+How a client asks for content, cancels it, and gets it back ([ADR-0002](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0002-the-control-and-data-planes.md), decision 5). It's a WebSocket route of the core's own, one socket a client, apart from the subscription's, so that bulk bytes never hold up a change. Each message is one binary frame. On a socket that authenticates with its first message, teta-wot's text message comes first. The socket doesn't negotiate the protocol's version: the client's [subscription](#subscribing) does, and each frame says its own.
+
+### Requests and responses
+
+- **A client sends requests and cancellations; the core sends responses.**
+- **Every request gets one response, and only one:** its content, `not-found`, `cancelled` or `failed`. So a client knows when a request is done, and refuses a response that answers no request in flight. In Rust, `data::Requests` keeps that account.
+- **A request's id is the client's:** any `u32` that none of its requests in flight has. A counter that wraps will do.
+- **The core sends the highest priority first,** and of equal ones the earliest. A client still takes responses in any order, and matches each to its request by its id.
+- **A cancellation ends a request early.**
+  - The core answers `cancelled` if it hasn't sent the content yet.
+  - If it has, the cancellation finds nothing in flight, and the core passes it over.
+  - A client decodes no content for a request it cancelled, even content that crossed its cancellation.
+- **`not-found` is also the answer for content the session may not read,** so that a client can't find out by a hash whether such content exists (ADR-0002, decision 8: a hash isn't a permission).
+- **A side closes the socket on a frame it can't read:** the core also on a request whose id is in flight, and a client on a response that answers none of its requests. The client connects again, and asks again.
+- **A response is one frame,** never split, so a large one holds up those behind it. Content that a client pulls by priority comes in chunks, each content of its own (ADR-0002, decision 5).
+
+### Request, kind 1
+
+| Offset | Size | Field | |
+|---:|---:|---|---|
+| 0 | 4 | id | a `u32`, the client's |
+| 4 | 4 | priority | a `u32`: higher is sooner |
+| 8 | 32 | handle | the content's |
+
+No body.
+
+### Cancel, kind 2
+
+| Offset | Size | Field | |
+|---:|---:|---|---|
+| 0 | 4 | id | a `u32`: the request's |
+| 4 | 4 | padding | zeros |
+
+No body.
+
+### Response, kind 3
+
+| Offset | Size | Field | |
+|---:|---:|---|---|
+| 0 | 4 | id | a `u32`: the request's |
+| 4 | 4 | status | a `u32`, below |
+| 8 | 32 | handle | the request's |
+
+The body is the content with `ok`, and empty otherwise.
+
+| Status | | |
+|---:|---|---|
+| 1 | `ok` | the body is the content |
+| 2 | `not-found` | the core has no such content, or the session may not read it |
+| 3 | `cancelled` | the request was cancelled before its content was sent |
+| 4 | `failed` | the core couldn't read the content |
+
+- **0 is never a status,** and a reader refuses a status it doesn't know as `unknown-value`.
+- **The handle comes back,** so that a response says what it holds by itself, for a log or a cache, and a client checks it against its request's: a response with another handle than its request's answers no request either.
+- **The decoders don't hash the content.** A client that wants to can check it against the handle.

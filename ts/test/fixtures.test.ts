@@ -9,6 +9,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { describe, expect, it } from 'vitest'
 import {
   DecodeError,
+  decodeCancel,
   decodeChange,
   decodeClientMessage,
   decodeServerMessage,
@@ -16,6 +17,8 @@ import {
   decodeEntityId,
   decodeFrame,
   decodeHandle,
+  decodeRequest,
+  decodeResponse,
   decodeVersion,
   handleFromHex,
 } from '../src/index.js'
@@ -37,6 +40,15 @@ const decoders = new Map<string, (bytes: Uint8Array) => unknown>([
   ['handle-text', handleFromHex],
   ['entity-id', decodeEntityId],
   ['version', decodeVersion],
+  ['request', decodeRequest],
+  ['cancel', decodeCancel],
+  [
+    'response',
+    (bytes) => {
+      const response = decodeResponse(bytes)
+      return { ...response, content: toHex(response.content) }
+    },
+  ],
   ['client-message', decodeClientMessage],
   ['server-message', decodeServerMessage],
   ['change', decodeChange],

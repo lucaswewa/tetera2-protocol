@@ -5,7 +5,7 @@ The data plane's contract, as bytes. Each fixture is a message's bytes and a des
 ## A fixture
 
 - **Two files with one name:** `<name>.bin`, the bytes, and `<name>.json`, their description.
-  - A fixture's name is its path under `fixtures/` without the extension, with `/` between folders, such as `frame/bad-magic`. Each message's fixtures are in a folder of their own, and a story's, such as `session/`, in its own, numbered in order.
+  - A fixture's name is its path under `fixtures/` without the extension, with `/` between folders, such as `frame/bad-magic`. Each message's fixtures are in a folder of their own, and a story's, such as `session/` or `exchange/`, in its own, numbered in order.
 - **The description** is a JSON object with these fields, and no others:
 
   | Field | |
@@ -36,6 +36,7 @@ Each way bytes can be wrong has a code, the same on both sides: `DecodeError::co
 | `misaligned` | are a frame whose meta isn't a multiple of 8 bytes long |
 | `out-of-range` | hold a number past its field: an id or a version past 2<sup>53</sup> − 1 |
 | `invalid-handle` | are a handle's text that isn't 64 lowercase hex digits |
+| `unknown-value` | hold a value its field doesn't have: a response's status that isn't one, or padding that isn't zero |
 | `invalid-json` | aren't one JSON value in UTF-8 |
 | `invalid-message` | are JSON, but not the message: a field missing or of the wrong type, a `type` or an `op` the reader doesn't know, a number out of its range |
 
@@ -54,8 +55,11 @@ Rust's crate has no JSON reader of its own: serde_json reads its types, and the 
 | `server-message` | what the core sends it, in JSON | the message |
 | `change` | a change, in JSON | the change |
 | `snapshot` | a snapshot's content, in JSON | the snapshot |
+| `request` | a frame of kind 1: a client asks for content | `id`, `priority` and `handle` |
+| `cancel` | a frame of kind 2: a client cancels a request | `id` |
+| `response` | a frame of kind 3: the core answers one | `id`, `status`, `handle` and `content`, the body |
 
-The kinds of frame each get their own message, and their own folder, when a phase adds them.
+Each kind of frame gets its own message, and its own folder, when a phase adds it.
 
 ## The harnesses
 

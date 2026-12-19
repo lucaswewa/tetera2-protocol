@@ -1,0 +1,5 @@
+{
+  "message": "cancel",
+  "about": "Cancel request 2: its id, then 4 bytes of padding.",
+  "value": { "id": 2 }
+}

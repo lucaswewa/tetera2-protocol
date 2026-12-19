@@ -1,0 +1,5 @@
+{
+  "message": "response",
+  "about": "A response whose meta stops after its id and status: truncated.",
+  "error": "truncated"
+}

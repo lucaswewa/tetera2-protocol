@@ -9,12 +9,15 @@
 //! - **The subscription's messages,** JSON as serde reads and writes it: [`subscription`] for
 //!   subscribing, resuming and resyncing, and [`scene`] for what a change says. serde_json reads
 //!   them exactly with its `float_roundtrip` feature.
+//! - **The data socket's frames,** in [`data`]: requests, cancellations and responses, and
+//!   [`data::Requests`], a client's account of them.
 //! - **Fixtures are the contract:** every message has binary fixtures under `fixtures/`, which this
 //!   crate and the TypeScript package `@tetera2/protocol` are both tested against
 //!   (`fixtures/README.md`).
 //! - **A reader refuses what it doesn't know** rather than misread it: each way bytes can be wrong
 //!   is a [`DecodeError`], with a code the TypeScript package shares.
 
+pub mod data;
 mod error;
 pub mod frame;
 mod hex;
