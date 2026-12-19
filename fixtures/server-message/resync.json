@@ -1,0 +1,5 @@
+{
+  "message": "server-message",
+  "about": "The client fell behind: the core closes the socket.",
+  "value": { "type": "resync" }
+}

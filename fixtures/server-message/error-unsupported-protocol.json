@@ -1,0 +1,10 @@
+{
+  "message": "server-message",
+  "about": "The core doesn't speak the client's protocol, and lists those it does.",
+  "value": {
+    "type": "error",
+    "code": "unsupported-protocol",
+    "message": "this core speaks 0.1",
+    "supported": ["0.1"]
+  }
+}

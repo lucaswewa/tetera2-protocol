@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "Follow the scene since version 41, in protocol 0.1.",
+  "value": { "type": "subscribe", "topic": "scene", "since": 41, "protocol": "0.1" }
+}

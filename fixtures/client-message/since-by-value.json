@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "since 41.0 is 41: a number by its value, as JavaScript reads it.",
+  "value": { "type": "subscribe", "topic": "scene", "since": 41, "protocol": "0.1" }
+}

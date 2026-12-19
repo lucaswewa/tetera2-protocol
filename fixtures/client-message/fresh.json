@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "A client with nothing yet: no since.",
+  "value": { "type": "subscribe", "topic": "doc", "protocol": "0.1" }
+}

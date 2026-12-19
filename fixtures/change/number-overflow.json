@@ -1,0 +1,5 @@
+{
+  "message": "change",
+  "about": "A number past an f64, 1e400: not one JSON can hold, so refused as serde_json refuses it.",
+  "error": "invalid-json"
+}

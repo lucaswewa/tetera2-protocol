@@ -1,0 +1,5 @@
+{
+  "message": "server-message",
+  "about": "An empty batch: the client is up to date.",
+  "value": { "type": "changes", "changes": [] }
+}

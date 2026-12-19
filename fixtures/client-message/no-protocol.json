@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "subscribe without its protocol: refused.",
+  "error": "invalid-message"
+}

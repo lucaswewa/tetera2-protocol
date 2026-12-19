@@ -9,7 +9,7 @@ It is a Rust crate and a TypeScript package, both tested against the same binary
 ```
 crates/tetera2-protocol/  the Rust crate, with no I/O, so it builds for wasm too
 ts/                       the TypeScript package, @tetera2/protocol
-docs/protocol.md          the contract in prose: the names, and the frame every binary message is
+docs/protocol.md          the contract in prose: the names, the frame, JSON, the subscription and its changes
 fixtures/                 each message's bytes and what they decode to, which both are tested against
 xtask/                    the gate, local CI and releases, adapted from tetera2's
 deny.toml                 cargo-deny's checks: the licences allowed, advisories, the sources of crates
@@ -54,4 +54,4 @@ Windows 11 on x86_64 only (CLAUDE.md).
 
 ## Status
 
-The workspace, the package and the fixtures (P0.1), local CI and releases (P0.2), then the names and the frame every message uses (P2.1, [`docs/protocol.md`](docs/protocol.md)). No kind of frame is defined yet: the data socket's come in P2.3.
+The workspace, the package and the fixtures (P0.1), local CI and releases (P0.2), then the names and the frame every message uses (P2.1), then the subscription and what a change says (P2.2): [`docs/protocol.md`](docs/protocol.md). No kind of frame is defined yet: the data socket's come in P2.3.

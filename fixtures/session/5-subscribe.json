@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "The renderer subscribes again, since 45, the last it applied.",
+  "value": { "type": "subscribe", "topic": "scene", "since": 45, "protocol": "0.1" }
+}

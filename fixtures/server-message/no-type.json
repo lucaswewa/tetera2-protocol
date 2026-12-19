@@ -1,0 +1,5 @@
+{
+  "message": "server-message",
+  "about": "A batch without its type: refused.",
+  "error": "invalid-message"
+}

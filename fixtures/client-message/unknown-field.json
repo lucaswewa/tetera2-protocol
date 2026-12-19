@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "A field this reader doesn't know, a newer minor's addition: passed over, not refused.",
+  "value": { "type": "subscribe", "topic": "scene", "since": 41, "protocol": "0.1" }
+}

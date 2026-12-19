@@ -1,0 +1,5 @@
+{
+  "message": "server-message",
+  "about": "A snapshot whose handle is in uppercase: refused, so a handle has one text.",
+  "error": "invalid-message"
+}

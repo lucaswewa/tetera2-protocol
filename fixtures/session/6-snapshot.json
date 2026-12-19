@@ -1,0 +1,9 @@
+{
+  "message": "server-message",
+  "about": "45 is no longer retained: the scene at version 52, as a snapshot.",
+  "value": {
+    "type": "snapshot",
+    "version": 52,
+    "handle": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+  }
+}
