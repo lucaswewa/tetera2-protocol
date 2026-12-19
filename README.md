@@ -10,6 +10,7 @@ It is a Rust crate and a TypeScript package, both tested against the same binary
 crates/tetera2-protocol/  the Rust crate, with no I/O, so it builds for wasm too
 ts/                       the TypeScript package, @tetera2/protocol
 fixtures/                 each message's bytes and what they decode to, which both are tested against
+xtask/                    the gate, local CI and releases, adapted from tetera2's
 deny.toml                 cargo-deny's checks: the licences allowed, advisories, the sources of crates
 CLAUDE.md                 the rules for working here: the contract, delivering a change, dependencies, checks
 ```
@@ -43,12 +44,13 @@ Windows 11 on x86_64 only (CLAUDE.md).
 
 | | |
 |---|---|
+| `cargo xtask gate` | every check, on the working tree: the lockfiles, formatting, clippy, the Rust tests, the crate's wasm build, cargo-deny, then the package's lint, typecheck and tests. Run it before each commit |
+| `cargo xtask ci` | CI, on this machine ([ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md)): every check, on a fresh clone of the last commit after `npm ci`. Its summary, in `target/ci/runs/`, goes in the pull request |
+| `cargo xtask release v0.1.0` | a release, on this machine: `ci`'s checks on a fresh clone of the tag, then the package's tarball and `SHA256SUMS`, into `dist/v0.1.0/`, for the owner to publish |
 | `cargo test` | the crate's tests, the fixtures among them |
 | `npm --prefix ts test` | the package's tests, the same fixtures among them |
 | `npm --prefix ts run build` | the package, into `ts/dist/` |
 
-CLAUDE.md lists the checks to run before each commit.
-
 ## Status
 
-A scaffold: the workspace, the package and the fixtures (P0.1). The only message is `hello`, which proves the two harnesses until the first real messages, in P2.1. Local CI and releases come next, in P0.2.
+A scaffold: the workspace, the package and the fixtures (P0.1), local CI and releases (P0.2). The only message is `hello`, which proves the two harnesses until the first real messages, in P2.1.

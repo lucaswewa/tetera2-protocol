@@ -45,18 +45,32 @@
 
 ## Checks
 
-Until P0.2 brings `cargo xtask gate` and `cargo xtask ci` (tetera2's ADR-0006), run the gate's steps by hand before each commit, on the working tree, stopping at the first failure:
+tetera2's [ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md). The two commands run the same checks: the lockfiles, formatting, clippy, the Rust tests, the crate's wasm build and cargo-deny, then the package's lint, typecheck and tests.
 
-```powershell
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
-cargo build -p tetera2-protocol --target wasm32-unknown-unknown --locked
-cargo deny --locked --log-level error check
-npm --prefix ts ci
-npm --prefix ts run lint
-npm --prefix ts run typecheck
-npm --prefix ts test
-```
+- **Before each commit,** on the working tree; it stops at the first failure:
 
-Paste their results into the pull request's description.
+  ```powershell
+  cargo xtask gate
+  ```
+
+- **Before opening a pull request, and again on its last commit,** on a fresh clone of the commit, after `npm ci`:
+
+  ```powershell
+  cargo xtask ci
+  ```
+
+  It checks the commit, not the working tree, so commit first. Paste its `summary.md`, from `target/ci/runs/`, into the pull request's description. A pull request is merged only with a passing summary for its head commit.
+
+## Releases
+
+tetera2's ADR-0006. Only with the owner's word, at each step:
+
+1. The owner tags the commit `v<version>`: the crate's version, in `Cargo.toml`, which must be the package's, in `ts/package.json`.
+2. Build and check the release on a fresh clone of the tag:
+
+   ```powershell
+   cargo xtask release v0.1.0
+   ```
+
+   The package's tarball, `tetera2-protocol-<version>.tgz`, and `SHA256SUMS` go to `dist/v0.1.0/`, and its summary to `target/ci/runs/`.
+3. The owner pushes the tag, which releases the crate, and makes the GitHub release from those files, with the summary as its notes.
