@@ -1,0 +1,5 @@
+{
+  "message": "hello",
+  "about": "hello cut short after 12 of its 20 bytes, in the middle of its text: refused, not misread.",
+  "error": "truncated"
+}

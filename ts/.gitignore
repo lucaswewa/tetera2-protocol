@@ -1,0 +1,5 @@
+node_modules/
+dist/
+coverage/
+# What `npm pack` makes.
+*.tgz
