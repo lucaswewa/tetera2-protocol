@@ -1,0 +1,8 @@
+{
+  "message": "cluster",
+  "about": "Level 1's cluster, which the renderer fetches first: 6 vertices, 4 triangles. The mesh names it by its BLAKE3 hash.",
+  "value": {
+    "vertices": { "count": 6, "encoding": "a1fa6adaff0000ffff00ff0080007f800000080080003000ffff00807f80000000ababa7abab005654a9565400abac00abac00292a00292a0000000000000000000000000000000056d556d500000000" },
+    "triangles": { "count": 4, "encoding": "e1fe0dfe130f08f304007687566778a9866589689801690000" }
+  }
+}

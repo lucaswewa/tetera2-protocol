@@ -1,0 +1,5 @@
+{
+  "message": "mesh",
+  "about": "A mesh of two levels whose body holds one level's 8 bytes: truncated, before its counts of clusters are known.",
+  "error": "truncated"
+}

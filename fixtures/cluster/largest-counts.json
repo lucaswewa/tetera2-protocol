@@ -1,0 +1,8 @@
+{
+  "message": "cluster",
+  "about": "The most vertices and triangles a cluster has, 65,536 each. Its 4-byte encodings are of none so many: `contents` refuses them.",
+  "value": {
+    "vertices": { "count": 65536, "encoding": "a1000000" },
+    "triangles": { "count": 65536, "encoding": "e1000000" }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "message": "mesh",
+  "about": "A mesh whose cluster's box has its min x, 2, past its max x, 1.",
+  "error": "out-of-range"
+}

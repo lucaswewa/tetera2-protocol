@@ -10,9 +10,8 @@
  */
 
 import { DecodeError } from './error.js'
-import { type Frame, decodeFrame, encodeFrame } from './frame.js'
+import { type Frame, decodeFrame, encodeFrame, kindFields } from './frame.js'
 import { HANDLE_LENGTH, type Handle, decodeHandle, handleBytes } from './ids.js'
-import { Reader } from './read.js'
 
 /** The data socket's kinds of frame. */
 export const DATA_KINDS = { request: 1, cancel: 2, response: 3 } as const
@@ -59,32 +58,6 @@ export interface Response {
 /** Each status, at its code less 1: 0 is never a status. */
 const STATUSES: readonly Status[] = ['ok', 'not-found', 'cancelled', 'failed']
 
-/**
- * A reader of the meta's first `length` bytes, the fields of a frame of `kind`, checked as
- * docs/protocol.md says, in its order: the kind, the major, then the meta's length and padding.
- */
-function fields(frame: Frame, kind: number, length: number): Reader {
-  if (frame.kind !== kind) throw new DecodeError('unknown-kind', `kind ${frame.kind}`)
-  if (frame.major !== MAJOR) {
-    throw new DecodeError('unknown-version', `major ${frame.major} of kind ${kind}`)
-  }
-  // A newer minor appends fields after this one's and their padding, so its meta is longer.
-  const padded = Math.ceil(length / 8) * 8
-  const least = frame.minor === MINOR ? padded : padded + 8
-  if (frame.meta.length < least) {
-    throw new DecodeError('truncated', `${least} bytes of meta needed, ${frame.meta.length} given`)
-  }
-  // A newer minor's fields are skipped; in this minor, the meta is exactly its fields.
-  if (frame.minor === MINOR) {
-    if (frame.meta.length > padded) {
-      throw new DecodeError('trailing-bytes', `${frame.meta.length - padded} after the fields`)
-    }
-    const set = frame.meta.subarray(length).find((byte) => byte !== 0)
-    if (set !== undefined) throw new DecodeError('unknown-value', `${set} in the padding`)
-  }
-  return new Reader(frame.meta.subarray(0, length))
-}
-
 /** Refuses a body where `frame`'s kind has none. */
 function bodiless(frame: Frame): void {
   if (frame.body.length !== 0) {
@@ -115,7 +88,7 @@ function encode(kind: number, words: number[], handle?: Handle, body?: Uint8Arra
 /** Reads a request from all of `bytes`. */
 export function decodeRequest(bytes: Uint8Array): Request {
   const frame = decodeFrame(bytes)
-  const reader = fields(frame, DATA_KINDS.request, 40)
+  const reader = kindFields(frame, DATA_KINDS.request, MAJOR, MINOR, 40)
   const request = {
     id: reader.u32(),
     priority: reader.u32(),
@@ -134,7 +107,7 @@ export function encodeRequest(request: Request): Uint8Array {
 /** Reads a cancellation from all of `bytes`. */
 export function decodeCancel(bytes: Uint8Array): Cancel {
   const frame = decodeFrame(bytes)
-  const cancel = { id: fields(frame, DATA_KINDS.cancel, 4).u32() }
+  const cancel = { id: kindFields(frame, DATA_KINDS.cancel, MAJOR, MINOR, 4).u32() }
   bodiless(frame)
   return cancel
 }
@@ -147,7 +120,7 @@ export function encodeCancel(cancel: Cancel): Uint8Array {
 /** Reads a response from all of `bytes`. Its content is a view of them. */
 export function decodeResponse(bytes: Uint8Array): Response {
   const frame = decodeFrame(bytes)
-  const reader = fields(frame, DATA_KINDS.response, 40)
+  const reader = kindFields(frame, DATA_KINDS.response, MAJOR, MINOR, 40)
   const id = reader.u32()
   const code = reader.u32()
   const status = STATUSES[code - 1]

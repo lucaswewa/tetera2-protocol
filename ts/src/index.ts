@@ -9,6 +9,8 @@
  *   and what a change says.
  * - **The data socket's frames,** read and written: requests, cancellations and responses. Its
  *   client is the renderer's, in Rust, so this package keeps no account of requests in flight.
+ * - **Meshes' frames,** read and written: a mesh's levels of detail and their clusters, and each
+ *   cluster's two encodings, split. The renderer decodes those, in Rust, so this package doesn't.
  * - **Fixtures are the contract:** every message has binary fixtures under `fixtures/`, which this
  *   package and the Rust crate are both tested against (fixtures/README.md).
  * - **A reader refuses what it doesn't know** rather than misread it: each way bytes can be wrong
@@ -50,6 +52,20 @@ export {
   toEntityId,
   toVersion,
 } from './ids.js'
+export {
+  CLUSTER_MAX,
+  MESH_KINDS,
+  type Cluster,
+  type ClusterBox,
+  type Encoded,
+  type Level,
+  type Mesh,
+  type Point,
+  decodeCluster,
+  decodeMesh,
+  encodeCluster,
+  encodeMesh,
+} from './mesh.js'
 export {
   type Change,
   type Data,

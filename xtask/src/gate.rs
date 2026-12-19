@@ -57,11 +57,11 @@ pub fn checks(root: &Path) -> Vec<Step> {
                 "--locked",
             ]),
         ),
-        // The codec in the renderer's wasm, under Node (docs/adr/0001-the-mesh-codec.md), in the
-        // test runner that `.cargo/config.toml` names. Only the codec's tests: the others read
-        // files, or use proptest, natively.
+        // The codec and meshes in the renderer's wasm, under Node
+        // (docs/adr/0001-the-mesh-codec.md), in the test runner that `.cargo/config.toml` names.
+        // Only their tests: the others read files, or use proptest, natively.
         Step::run(
-            "cargo test: the codec, in wasm under Node",
+            "cargo test: the codec and meshes, in wasm under Node",
             cargo(&[
                 "test",
                 "--package",
@@ -72,6 +72,8 @@ pub fn checks(root: &Path) -> Vec<Step> {
                 "codec",
                 "--test",
                 "codec_version",
+                "--test",
+                "mesh",
                 "--locked",
             ]),
         )

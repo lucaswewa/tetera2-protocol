@@ -1,0 +1,21 @@
+{
+  "message": "mesh",
+  "about": "The renderer reads a mesh: level 0, a height field of 4 × 2 squares, in two clusters; level 1, of 2 × 1, in one, at most 1 from level 0.",
+  "value": {
+    "levels": [
+      {
+        "error": 0,
+        "clusters": [
+          { "handle": "b665cd686335217f63dc404f2df5dea5d26c2e87fc5024f21cea6c0195764056", "min": [0, 0, 0], "max": [2, 2, 4] },
+          { "handle": "5e6c9ae8e9a68f7e417af620e13340a063f99f04b798b65c277d599224eb0c6b", "min": [2, 0, 0], "max": [4, 2, 4] }
+        ]
+      },
+      {
+        "error": 1,
+        "clusters": [
+          { "handle": "9ecf804358b60e471f18a28fe3a1b02e9d2f5374056e9e56330b8109379af7c0", "min": [0, 0, 0], "max": [4, 2, 4] }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "message": "cluster",
+  "about": "Level 0's left cluster: 9 vertices, 8 triangles. Its right column is 4-fine-right's left one, normals included.",
+  "value": {
+    "vertices": { "count": 9, "encoding": "a1da6a5add004800ffff007f017f7f017f7f010048007f0100d801ff807f80800016007f010100f200abac8685ab0016407f2a8887298000f200abaceeedab00290040151112567f0000000000000000000000000000000056d556d501010100" },
+    "triangles": { "count": 8, "encoding": "e1fe0dfe136f0d5f020f08f3040404007687566778a9866589689801690000" }
+  }
+}

@@ -8,7 +8,6 @@ use serde::Serialize;
 
 use crate::frame::Frame;
 use crate::hex;
-use crate::read::Reader;
 use crate::{DecodeError, Handle};
 
 /// The data socket's kinds of frame.
@@ -105,49 +104,6 @@ impl Status {
     }
 }
 
-/// The meta's first `length` bytes, the fields of a frame of `kind`, checked as
-/// `docs/protocol.md` says, in its order: the kind, the major, then the meta's length and padding.
-fn fields<'a>(frame: &Frame<'a>, kind: u16, length: usize) -> Result<Reader<'a>, DecodeError> {
-    if frame.kind != kind {
-        return Err(DecodeError::UnknownKind { kind: frame.kind });
-    }
-    if frame.major != MAJOR {
-        return Err(DecodeError::UnknownVersion {
-            kind,
-            major: frame.major,
-        });
-    }
-    // A newer minor appends fields after this one's and their padding, so its meta is longer.
-    // No older minor exists yet: when one does, its frames are read by its own, shorter layout.
-    let padded = length.next_multiple_of(8);
-    let least = if frame.minor == MINOR {
-        padded
-    } else {
-        padded + 8
-    };
-    if frame.meta.len() < least {
-        return Err(DecodeError::Truncated {
-            needed: least,
-            available: frame.meta.len(),
-        });
-    }
-    // A newer minor's fields are skipped; in this minor, the meta is exactly its fields.
-    if frame.minor == MINOR {
-        if frame.meta.len() > padded {
-            return Err(DecodeError::TrailingBytes {
-                extra: frame.meta.len() - padded,
-            });
-        }
-        if let Some(&byte) = frame.meta[length..].iter().find(|&&byte| byte != 0) {
-            return Err(DecodeError::UnknownValue {
-                field: "padding",
-                value: byte.into(),
-            });
-        }
-    }
-    Ok(Reader::new(&frame.meta[..length]))
-}
-
 /// Refuses a body where `frame`'s kind has none.
 fn bodiless(frame: &Frame<'_>) -> Result<(), DecodeError> {
     match frame.body.len() {
@@ -178,7 +134,7 @@ impl Request {
 
     /// Reads a request from a frame already split.
     pub fn from_frame(frame: &Frame<'_>) -> Result<Self, DecodeError> {
-        let mut fields = fields(frame, kind::REQUEST, Request::LENGTH)?;
+        let mut fields = frame.fields(kind::REQUEST, MAJOR, MINOR, Request::LENGTH)?;
         let request = Request {
             id: fields.u32()?,
             priority: fields.u32()?,
@@ -208,7 +164,7 @@ impl Cancel {
 
     /// Reads a cancellation from a frame already split.
     pub fn from_frame(frame: &Frame<'_>) -> Result<Self, DecodeError> {
-        let mut fields = fields(frame, kind::CANCEL, Cancel::LENGTH)?;
+        let mut fields = frame.fields(kind::CANCEL, MAJOR, MINOR, Cancel::LENGTH)?;
         let cancel = Cancel { id: fields.u32()? };
         bodiless(frame)?;
         Ok(cancel)
@@ -244,7 +200,7 @@ impl<'a> Response<'a> {
 
     /// Reads a response from a frame already split.
     pub fn from_frame(frame: &Frame<'a>) -> Result<Self, DecodeError> {
-        let mut fields = fields(frame, kind::RESPONSE, Response::LENGTH)?;
+        let mut fields = frame.fields(kind::RESPONSE, MAJOR, MINOR, Response::LENGTH)?;
         let id = fields.u32()?;
         let status = Status::from_code(fields.u32()?)?;
         let handle = Handle::from_bytes(fields.array()?);

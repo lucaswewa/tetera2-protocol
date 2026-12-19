@@ -50,6 +50,7 @@ Nothing follows the body: a frame is a whole message, such as one WebSocket mess
 - **The minor is for additions.** A newer minor appends fields to the meta, after the older ones and their padding, so its meta is longer:
   - a reader of an older minor reads the fields it knows, and skips the rest up to the meta's length. It refuses a newer minor's meta that isn't longer than its own as `truncated`, since the newer fields are missing;
   - in its own minor, a reader takes the meta to be exactly its fields, then zeros to a multiple of 8. It refuses a longer meta as `trailing-bytes`, and padding that isn't zero as `unknown-value`. So a frame has one encoding;
+  - the bodies of a mesh and of a cluster, which hold fields, take additions the same way, after their fields: a reader of an older minor skips them, and in its own minor refuses them as `trailing-bytes`. Other bodies don't: a request's and a cancellation's are empty in every minor, and a response's is its content;
   - a new value of a field, such as a response's status, isn't an addition: an older reader would refuse it. It needs a new major.
 - **The two lengths split a frame without knowing its kind,** so a relay, a cache or a log can pass on what it can't read.
 - **The body starts at a multiple of 8** from the frame's start, so a reader can view it as `f32`, `f64`, `u32` or `u64` values without copying it.
@@ -66,8 +67,8 @@ Each kind gets a number here, and its layout in its own section, when its phase 
 | 1 | request | 1 | P2.3 | [the data socket](#request-kind-1) |
 | 2 | cancel | 1 | P2.3 | [the data socket](#cancel-kind-2) |
 | 3 | response | 1 | P2.3 | [the data socket](#response-kind-3) |
-
-Mesh chunks come in P2.5.
+| 4 | mesh | 1 | P2.5 | [meshes](#mesh-kind-4) |
+| 5 | cluster | 1 | P2.5 | [meshes](#cluster-kind-5) |
 
 ### When a header is wrong
 
@@ -93,7 +94,9 @@ A kind's reader then checks, in this order:
 | 11 | in its own minor, no longer | `trailing-bytes` |
 | 12 | in its own minor, the padding is zeros | `unknown-value` |
 | 13 | each field, in order | its own errors |
-| 14 | the body is empty, but a response's with `ok` | `trailing-bytes` |
+| 14 | the body holds what the kind says: nothing for a request, a cancellation, and a response but one with `ok`; a mesh's levels and clusters; a cluster's two encodings. No less | `truncated` |
+| 15 | and no more, but a newer minor's additions to a mesh's or a cluster's | `trailing-bytes` |
+| 16 | each of the body's fields, in order: a mesh's levels, then its clusters | their own errors |
 
 ## JSON
 
@@ -248,3 +251,84 @@ The body is the content with `ok`, and empty otherwise.
 - **0 is never a status,** and a reader refuses a status it doesn't know as `unknown-value`.
 - **The handle comes back,** so that a response says what it holds by itself, for a log or a cache, and a client checks it against its request's: a response with another handle than its request's answers no request either.
 - **The decoders don't hash the content.** A client that wants to can check it against the handle.
+
+## Meshes
+
+How the core sends a mesh and the renderer reads it. A `mesh` entity's `data` names its mesh, `{"mesh": "…"}`: a [mesh](#mesh-kind-4), content of its own, which lists the mesh's levels of detail and the clusters of each. Each cluster is content of its own too, a [cluster](#cluster-kind-5): the renderer fetches those it draws, by priority (ADR-0002, decision 5).
+
+- **A mesh comes in levels of detail,** finest first.
+  - Level 0 is the mesh as the core has it. Each level after it is the whole mesh again, coarser, with its error: how far its surface may be from level 0's, at most, in the mesh's units.
+  - Levels share no clusters, and their clusters don't line up with each other's, so a renderer draws one level of a mesh at a time: the coarsest whose error it can't see. It fetches the coarse levels first.
+- **A level comes in clusters,** each with its box, so that the renderer culls a cluster before it fetches it.
+- **A cluster is drawn by itself:**
+  - its vertices, and triangles of its own indices, at most 65,536 of each;
+  - compressed with meshoptimizer's codecs ([ADR-0001](adr/0001-the-mesh-codec.md)).
+- **Coordinates are the mesh's own,** which the entity's transform places. Positions are `f32`, so the core keeps a mesh near its origin, and the transform holds where it is.
+- **A triangle's front is counterclockwise,** seen from the side its normals point to.
+
+### Mesh, kind 4
+
+| Offset | Size | Field | |
+|---:|---:|---|---|
+| 0 | 4 | levels | a `u32`: how many, at least 1 |
+| 4 | 4 | padding | zeros |
+
+The body is the levels, finest first, then their clusters, level by level, then in a newer minor its additions:
+
+| Size | Field |
+|---:|---|
+| 8 × *levels* | each level: its error, and how many clusters it has |
+| 56 × *clusters* | each cluster: its handle and its box. *clusters* is the sum of the levels' counts |
+
+A level:
+
+| Offset | Size | Field | |
+|---:|---:|---|---|
+| 0 | 4 | error | an `f32`, in the mesh's units: 0 for level 0, and for the others greater than the error of the level before |
+| 4 | 4 | clusters | a `u32`: how many, at least 1 |
+
+A cluster:
+
+| Offset | Size | Field | |
+|---:|---:|---|---|
+| 0 | 32 | handle | its cluster frame's |
+| 32 | 12 | min | three `f32`: the least x, y and z of its vertices |
+| 44 | 12 | max | three `f32`: the greatest |
+
+- **A reader checks the lengths first:** the levels' count, then the body's: the levels' bytes, then, from their counts of clusters, the clusters'. Then each level's fields, in order, then each cluster's.
+- **`out-of-range`:**
+  - no levels, or a level without clusters;
+  - a level 0 error that isn't 0, −0 included, so that a mesh has one encoding;
+  - an error of another level that isn't finite, or isn't greater than the error before it;
+  - a box with a bound that isn't finite, or a min past its max.
+- **The handles aren't checked:** like any handle, each is only a name.
+
+### Cluster, kind 5
+
+| Offset | Size | Field | |
+|---:|---:|---|---|
+| 0 | 4 | vertices | a `u32`: how many, from 1 to 65,536 |
+| 4 | 4 | triangles | a `u32`: how many, from 1 to 65,536 |
+| 8 | 4 | vertex bytes, *v* | a `u32`: the length of the vertices' encoding |
+| 12 | 4 | triangle bytes, *t* | a `u32`: the length of the triangles' encoding |
+
+The body is the vertices' encoding, *v* bytes, then the triangles', *t* bytes, then in a newer minor its additions.
+
+- **The vertices' encoding** is meshoptimizer's vertex codec's, version 1, of *vertices* vertices of 16 bytes each:
+
+  | Offset | Size | Field | |
+  |---:|---:|---|---|
+  | 0 | 12 | position | three `f32`: x, y and z |
+  | 12 | 4 | normal | two `i16`, *a* and *b*: its octahedral encoding, below |
+
+- **The triangles' encoding** is its index codec's, version 1, of 3 × *triangles* indices, three a triangle, each below *vertices*. The codec may rotate a triangle's indices, which keeps its front.
+- **A normal's octahedral encoding,** as WebGPU's `snorm16x2` reads it:
+  - *u* = *a* / 32767 and *v* = *b* / 32767, each at least −1;
+  - *n* = (*u*, *v*, 1 − |*u*| − |*v*|);
+  - if *n*'s z is below 0, its x and y become (1 − |*v*|) · sign(*u*) and (1 − |*u*|) · sign(*v*), where sign(0) is 1;
+  - the normal is *n*, normalized.
+- **`out-of-range`:** no vertices or triangles, or more than 65,536 of either.
+- **What reads a cluster's encodings:**
+  - The decoders read the meta, and split the body into the two encodings, without decoding them.
+  - The crate also decodes them, for the renderer: `mesh::Cluster::contents`. It refuses an encoding that isn't one of as many vertices, or triangles, as the meta says, and an index past the vertices.
+  - The package doesn't: the renderer, which draws the clusters, is in Rust (ADR-0002, decision 9).

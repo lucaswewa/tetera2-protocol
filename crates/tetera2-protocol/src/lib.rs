@@ -13,6 +13,8 @@
 //!   [`data::Requests`], a client's account of them.
 //! - **Meshes' codecs,** in [`codec`]: meshoptimizer's, written and read by meshopt-pure, in
 //!   Rust, natively and in wasm (`docs/adr/0001-the-mesh-codec.md`).
+//! - **Meshes,** in [`mesh`]: a mesh's levels of detail and their clusters, and each cluster's
+//!   vertices and triangles, compressed with those codecs.
 //! - **Fixtures are the contract:** every message has binary fixtures under `fixtures/`, which this
 //!   crate and the TypeScript package `@tetera2/protocol` are both tested against
 //!   (`fixtures/README.md`).
@@ -25,6 +27,7 @@ mod error;
 pub mod frame;
 mod hex;
 mod ids;
+pub mod mesh;
 mod read;
 pub mod scene;
 pub mod subscription;

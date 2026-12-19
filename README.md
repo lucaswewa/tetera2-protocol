@@ -9,7 +9,7 @@ It is a Rust crate and a TypeScript package, both tested against the same binary
 ```
 crates/tetera2-protocol/  the Rust crate, with no I/O, so it builds for wasm too
 ts/                       the TypeScript package, @tetera2/protocol
-docs/protocol.md          the contract in prose: the names, the frame, JSON, the subscription, the data socket
+docs/protocol.md          the contract in prose: the names, the frame, JSON, the subscription, the data socket, meshes
 docs/adr/                 this repository's decisions, such as its mesh codec
 fixtures/                 each message's bytes and what they decode to, which both are tested against
 xtask/                    the gate, local CI and releases, adapted from tetera2's
@@ -42,7 +42,7 @@ Windows 11 on x86_64 only (CLAUDE.md).
    cargo install cargo-deny --version 0.20.2 --locked
    ```
 
-5. **wasm-bindgen's test runner,** which runs the codec's tests in wasm, under Node. Its version is the renderer's wasm-bindgen, which `Cargo.lock` must match:
+5. **wasm-bindgen's test runner,** which runs the codec's and meshes' tests in wasm, under Node. Its version is the renderer's wasm-bindgen, which `Cargo.lock` must match:
 
    ```powershell
    cargo install wasm-bindgen-cli --version 0.2.130 --locked
@@ -52,11 +52,11 @@ Windows 11 on x86_64 only (CLAUDE.md).
 
 | | |
 |---|---|
-| `cargo xtask gate` | every check, on the working tree: the lockfiles, formatting, clippy, the Rust tests, the crate's wasm build, the codec's tests in wasm under Node, cargo-deny, then the package's lint, typecheck and tests. Run it before each commit |
+| `cargo xtask gate` | every check, on the working tree: the lockfiles, formatting, clippy, the Rust tests, the crate's wasm build, the codec's and meshes' tests in wasm under Node, cargo-deny, then the package's lint, typecheck and tests. Run it before each commit |
 | `cargo xtask ci` | CI, on this machine ([ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md)): every check, on a fresh clone of the last commit after `npm ci`. Its summary, in `target/ci/runs/`, goes in the pull request |
 | `cargo xtask release v0.1.0` | a release, on this machine: `ci`'s checks on a fresh clone of the tag, then the package's tarball and `SHA256SUMS`, into `dist/v0.1.0/`, for the owner to publish |
 | `cargo test` | the crate's tests, the fixtures among them |
-| `cargo test -p tetera2-protocol --target wasm32-unknown-unknown --test codec --test codec_version` | the codec's tests, in wasm under Node |
+| `cargo test -p tetera2-protocol --target wasm32-unknown-unknown --test codec --test codec_version --test mesh` | the codec's and meshes' tests, in wasm under Node |
 | `npm --prefix ts test` | the package's tests, the same fixtures among them |
 | `npm --prefix ts run build` | the package, into `ts/dist/` |
 

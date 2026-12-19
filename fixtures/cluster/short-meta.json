@@ -1,0 +1,5 @@
+{
+  "message": "cluster",
+  "about": "A cluster whose meta stops after 8 bytes, its counts, before its lengths.",
+  "error": "truncated"
+}

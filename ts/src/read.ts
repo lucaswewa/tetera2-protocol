@@ -42,6 +42,13 @@ export class Reader {
     return this.#view.getUint32(at, true)
   }
 
+  /** An `f32`, as a number. */
+  f32(): number {
+    const at = this.#at
+    this.take(4)
+    return this.#view.getFloat32(at, true)
+  }
+
   /** A `u64`, as a bigint: a number holds only up to 2^53 − 1 exactly. */
   u64(): bigint {
     const at = this.#at
