@@ -1,0 +1,5 @@
+{
+  "message": "mesh",
+  "about": "A mesh whose level 1's error is infinite.",
+  "error": "out-of-range"
+}

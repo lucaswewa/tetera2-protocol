@@ -1,0 +1,5 @@
+{
+  "message": "mesh",
+  "about": "The smallest mesh, of minor 0, with 8 bytes more of body, zeros: refused, so a frame has one encoding.",
+  "error": "trailing-bytes"
+}

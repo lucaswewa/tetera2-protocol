@@ -10,6 +10,7 @@ use serde::de::DeserializeOwned;
 use serde_json::error::Category;
 use serde_json::{Map, Value};
 use tetera2_protocol::data::{Cancel, Request, Response};
+use tetera2_protocol::mesh::{Cluster, Mesh};
 use tetera2_protocol::scene::Change;
 use tetera2_protocol::subscription::{ClientMessage, ServerMessage, Snapshot};
 use tetera2_protocol::{DecodeError, EntityId, Frame, Handle, Version};
@@ -45,6 +46,8 @@ fn decode(message: &str, bytes: &[u8]) -> Option<Result<Value, Refusal>> {
         "request" => binary(Request::decode(bytes)),
         "cancel" => binary(Cancel::decode(bytes)),
         "response" => binary(Response::decode(bytes)),
+        "mesh" => binary(Mesh::decode(bytes)),
+        "cluster" => binary(Cluster::decode(bytes)),
         "client-message" => json::<ClientMessage>(bytes),
         "server-message" => json::<ServerMessage>(bytes),
         "change" => json::<Change>(bytes),

@@ -123,3 +123,51 @@ export function encodeFrame(frame: Frame): Uint8Array {
   bytes.set(body, FRAME_HEADER_LENGTH + meta.length)
   return bytes
 }
+
+/**
+ * A reader of the meta's first `length` bytes, the fields of a frame of `kind` and `major` for a
+ * reader of `minor`, checked as docs/protocol.md says, in its order: the kind, the major, then the
+ * meta's length and padding. For the kinds' modules: the package doesn't export it.
+ */
+export function kindFields(
+  frame: Frame,
+  kind: number,
+  major: number,
+  minor: number,
+  length: number,
+): Reader {
+  if (frame.kind !== kind) throw new DecodeError('unknown-kind', `kind ${frame.kind}`)
+  if (frame.major !== major) {
+    throw new DecodeError('unknown-version', `major ${frame.major} of kind ${kind}`)
+  }
+  // A newer minor appends fields after this one's and their padding, so its meta is longer.
+  const padded = Math.ceil(length / 8) * 8
+  const least = frame.minor === minor ? padded : padded + 8
+  if (frame.meta.length < least) {
+    throw new DecodeError('truncated', `${least} bytes of meta needed, ${frame.meta.length} given`)
+  }
+  // A newer minor's fields are skipped; in this minor, the meta is exactly its fields.
+  if (frame.minor === minor) {
+    if (frame.meta.length > padded) {
+      throw new DecodeError('trailing-bytes', `${frame.meta.length - padded} after the fields`)
+    }
+    const set = frame.meta.subarray(length).find((byte) => byte !== 0)
+    if (set !== undefined) throw new DecodeError('unknown-value', `${set} in the padding`)
+  }
+  return new Reader(frame.meta.subarray(0, length))
+}
+
+/**
+ * The body's first `length` bytes, its fields, for a reader of `minor`: a shorter body is
+ * truncated, and in this minor a longer one has trailing bytes. A newer minor's additions follow
+ * the fields, and are skipped. For the kinds' modules: the package doesn't export it.
+ */
+export function bodyFields(frame: Frame, minor: number, length: number): Uint8Array {
+  if (frame.body.length < length) {
+    throw new DecodeError('truncated', `${length} bytes of body needed, ${frame.body.length} given`)
+  }
+  if (frame.minor === minor && frame.body.length > length) {
+    throw new DecodeError('trailing-bytes', `${frame.body.length - length} after the fields`)
+  }
+  return frame.body.subarray(0, length)
+}

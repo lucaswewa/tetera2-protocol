@@ -23,6 +23,9 @@ proptest = { version = "1.12.0", default-features = false, features = ["std"] }
 meshopt-pure = { version = "=1.3.0", default-features = false }
 # meshoptimizer's C++, the reference, for the tests natively.
 meshopt = "=0.7.0"
+# BLAKE3, which names data (docs/protocol.md, Handle), for the tests: the fixtures of a mesh name
+# its clusters by their hashes. Only Rust, without C or assembly.
+blake3 = { version = "1.8.9", default-features = false, features = ["pure"] }
 # The tests in wasm, under Node: wasm-bindgen's test runner at the renderer's version of
 # wasm-bindgen, 0.2.130 (README.md, Setting up).
 wasm-bindgen-test = "=0.3.80"

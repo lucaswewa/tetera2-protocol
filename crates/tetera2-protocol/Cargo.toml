@@ -12,6 +12,7 @@ meshopt-pure.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
+blake3.workspace = true
 # Read floats exactly, as JavaScript does (docs/protocol.md, JSON).
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 

@@ -1,0 +1,8 @@
+{
+  "message": "cluster",
+  "about": "One triangle, facing +z: 3 vertices, their normals +z, and its indices, each encoded. The decoders split them, without decoding them.",
+  "value": {
+    "vertices": { "count": 3, "encoding": "a1faeaaaaa0000ff007f7e00007f000000000000000000000000000000000000000001010000" },
+    "triangles": { "count": 1, "encoding": "e1f0007687566778a9866589689801690000" }
+  }
+}

@@ -44,6 +44,13 @@ pub enum DecodeError {
         /// The number.
         value: u64,
     },
+    /// A field's value is outside what it may be, other than as a number past its field: a mesh's
+    /// level 0 error that isn't 0, another level's that isn't finite and greater than the error
+    /// before it, or a box with a bound that isn't finite, or a min past its max.
+    OutOfBounds {
+        /// The field.
+        field: &'static str,
+    },
     /// A handle's text isn't 64 lowercase hex digits.
     InvalidHandle,
     /// A field holds a value the reader doesn't know, such as a response's status, or padding
@@ -66,7 +73,7 @@ impl DecodeError {
             DecodeError::UnknownKind { .. } => "unknown-kind",
             DecodeError::UnknownVersion { .. } => "unknown-version",
             DecodeError::Misaligned { .. } => "misaligned",
-            DecodeError::OutOfRange { .. } => "out-of-range",
+            DecodeError::OutOfRange { .. } | DecodeError::OutOfBounds { .. } => "out-of-range",
             DecodeError::InvalidHandle => "invalid-handle",
             DecodeError::UnknownValue { .. } => "unknown-value",
         }
@@ -94,6 +101,7 @@ impl fmt::Display for DecodeError {
                 )
             }
             DecodeError::OutOfRange { value } => write!(f, "out of range: {value}"),
+            DecodeError::OutOfBounds { field } => write!(f, "out of range: the {field}"),
             DecodeError::InvalidHandle => {
                 f.write_str("invalid handle: not 64 lowercase hex digits")
             }

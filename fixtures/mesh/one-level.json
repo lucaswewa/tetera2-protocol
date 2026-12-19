@@ -1,0 +1,14 @@
+{
+  "message": "mesh",
+  "about": "The smallest mesh: one level, of one cluster, whose box is flat in z. The handle is only a name here.",
+  "value": {
+    "levels": [
+      {
+        "error": 0,
+        "clusters": [
+          { "handle": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "min": [0, 0, 0], "max": [1, 1, 0] }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "message": "cluster",
+  "about": "Level 0's right cluster: 9 vertices, 8 triangles.",
+  "value": {
+    "vertices": { "count": 9, "encoding": "a1ba6a7a55008080ff8080ff80800048007f0100ffff807fff007f7f004c007e800200da00ab2122acab00da00542122535400da00aceeedabac00da002a1112292a00000000000000400000000000000040000000c000010100" },
+    "triangles": { "count": 8, "encoding": "e1fe0dfe136f0d5f020f08f3040404007687566778a9866589689801690000" }
+  }
+}

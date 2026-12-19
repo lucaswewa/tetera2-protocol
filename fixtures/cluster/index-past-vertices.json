@@ -1,0 +1,8 @@
+{
+  "message": "cluster",
+  "about": "A triangle whose third index is 3, of 3 vertices: its frame reads, and the crate's `mesh::Cluster::contents` refuses it (tests/mesh.rs).",
+  "value": {
+    "vertices": { "count": 3, "encoding": "a1faeaaaaa0000ff007f7e00007f000000000000000000000000000000000000000001010000" },
+    "triangles": { "count": 1, "encoding": "e1fe0f06007687566778a9866589689801690000" }
+  }
+}

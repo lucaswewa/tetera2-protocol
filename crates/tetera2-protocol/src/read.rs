@@ -53,6 +53,10 @@ impl<'a> Reader<'a> {
         self.array().map(u64::from_le_bytes)
     }
 
+    pub(crate) fn f32(&mut self) -> Result<f32, DecodeError> {
+        self.array().map(f32::from_le_bytes)
+    }
+
     /// Succeeds only if every byte was read.
     pub(crate) fn finish(self) -> Result<(), DecodeError> {
         match self.bytes.len() - self.at {

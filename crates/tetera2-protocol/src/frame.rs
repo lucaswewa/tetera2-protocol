@@ -130,6 +130,75 @@ impl<'a> Frame<'a> {
         bytes.extend_from_slice(self.body);
         Ok(bytes)
     }
+
+    /// The meta's first `length` bytes, the fields of a frame of `kind` and `major` for a reader of
+    /// `minor`, checked as `docs/protocol.md` says, in its order: the kind, the major, then the
+    /// meta's length and padding.
+    pub(crate) fn fields(
+        &self,
+        kind: u16,
+        major: u8,
+        minor: u8,
+        length: usize,
+    ) -> Result<Reader<'a>, DecodeError> {
+        if self.kind != kind {
+            return Err(DecodeError::UnknownKind { kind: self.kind });
+        }
+        if self.major != major {
+            return Err(DecodeError::UnknownVersion {
+                kind,
+                major: self.major,
+            });
+        }
+        // A newer minor appends fields after this one's and their padding, so its meta is longer.
+        // No older minor exists yet: when one does, its frames are read by its own, shorter layout.
+        let padded = length.next_multiple_of(8);
+        let least = if self.minor == minor {
+            padded
+        } else {
+            padded + 8
+        };
+        if self.meta.len() < least {
+            return Err(DecodeError::Truncated {
+                needed: least,
+                available: self.meta.len(),
+            });
+        }
+        // A newer minor's fields are skipped; in this minor, the meta is exactly its fields.
+        if self.minor == minor {
+            if self.meta.len() > padded {
+                return Err(DecodeError::TrailingBytes {
+                    extra: self.meta.len() - padded,
+                });
+            }
+            if let Some(&byte) = self.meta[length..].iter().find(|&&byte| byte != 0) {
+                return Err(DecodeError::UnknownValue {
+                    field: "padding",
+                    value: byte.into(),
+                });
+            }
+        }
+        Ok(Reader::new(&self.meta[..length]))
+    }
+
+    /// The body's first `length` bytes, its fields, for a reader of `minor`: a shorter body is
+    /// truncated, and in this minor a longer one has trailing bytes. A newer minor's additions
+    /// follow the fields, and are skipped.
+    pub(crate) fn body_fields(&self, minor: u8, length: u64) -> Result<&'a [u8], DecodeError> {
+        let available = self.body.len();
+        let Some(length) = usize::try_from(length).ok().filter(|&n| n <= available) else {
+            return Err(DecodeError::Truncated {
+                needed: usize::try_from(length).unwrap_or(usize::MAX),
+                available,
+            });
+        };
+        if self.minor == minor && available > length {
+            return Err(DecodeError::TrailingBytes {
+                extra: available - length,
+            });
+        }
+        Ok(&self.body[..length])
+    }
 }
 
 #[cfg(test)]

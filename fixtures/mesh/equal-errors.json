@@ -1,0 +1,5 @@
+{
+  "message": "mesh",
+  "about": "A mesh of three levels, its errors 0, 2 and 2: each level's is greater than the one before.",
+  "error": "out-of-range"
+}
