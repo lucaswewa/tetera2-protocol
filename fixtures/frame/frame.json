@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "Kind 513, major 1, minor 2: a meta of 8 bytes, then a body of 5.",
+  "value": { "kind": 513, "major": 1, "minor": 2, "meta": "0102030405060708", "body": "a0a1a2a3a4" }
+}

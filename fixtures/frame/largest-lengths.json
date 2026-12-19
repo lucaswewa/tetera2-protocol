@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "A meta of 4 GiB − 8 bytes and a body of 4 GiB − 1, and only the header: truncated, with no overflow.",
+  "error": "truncated"
+}

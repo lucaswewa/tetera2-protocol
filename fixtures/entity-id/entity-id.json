@@ -1,0 +1,5 @@
+{
+  "message": "entity-id",
+  "about": "An entity's id, 0x123456789abcd: 8 bytes, little-endian.",
+  "value": 320255973501901
+}

@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "Major 0, which is never a major. Its meta's length 3 and its missing bytes are checked after.",
+  "error": "unknown-version"
+}

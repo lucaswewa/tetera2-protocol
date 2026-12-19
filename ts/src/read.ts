@@ -2,10 +2,6 @@
 
 import { DecodeError } from './error.js'
 
-// `fatal`, to refuse what isn't UTF-8 as Rust's `str::from_utf8` does. `ignoreBOM`, to keep a
-// leading U+FEFF as Rust does, where TextDecoder would drop it (the fixture `hello-bom`).
-const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
-
 /** A cursor over a message's bytes, which refuses to read past their end. */
 export class Reader {
   readonly #bytes: Uint8Array
@@ -28,6 +24,12 @@ export class Reader {
     return taken
   }
 
+  u8(): number {
+    const at = this.#at
+    this.take(1)
+    return this.#view.getUint8(at)
+  }
+
   u16(): number {
     const at = this.#at
     this.take(2)
@@ -40,14 +42,11 @@ export class Reader {
     return this.#view.getUint32(at, true)
   }
 
-  /** The next `n` bytes, as UTF-8 text. */
-  utf8(n: number): string {
-    const bytes = this.take(n)
-    try {
-      return utf8.decode(bytes)
-    } catch {
-      throw new DecodeError('invalid-utf8', "a text isn't UTF-8")
-    }
+  /** A `u64`, as a bigint: a number holds only up to 2^53 − 1 exactly. */
+  u64(): bigint {
+    const at = this.#at
+    this.take(8)
+    return this.#view.getBigUint64(at, true)
   }
 
   /** Succeeds only if every byte was read. */

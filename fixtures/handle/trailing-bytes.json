@@ -1,0 +1,5 @@
+{
+  "message": "handle",
+  "about": "33 bytes: one more than a handle.",
+  "error": "trailing-bytes"
+}

@@ -1,5 +1,0 @@
-{
-  "message": "hello",
-  "about": "A text that starts with U+FEFF, a byte order mark: kept as part of the text, not dropped.",
-  "value": { "number": 0, "text": "\ufeffhello" }
-}

@@ -19,8 +19,33 @@ pub enum DecodeError {
         /// How many.
         extra: usize,
     },
-    /// A text isn't UTF-8.
-    InvalidUtf8,
+    /// The bytes don't start with a frame's magic (`docs/protocol.md`, Frames).
+    BadMagic,
+    /// A frame's kind is 0, or one the reader doesn't know.
+    UnknownKind {
+        /// The kind.
+        kind: u16,
+    },
+    /// A frame's major is 0, or one of its kind that the reader doesn't know.
+    UnknownVersion {
+        /// The frame's kind.
+        kind: u16,
+        /// The major.
+        major: u8,
+    },
+    /// A frame's meta isn't a multiple of 8 bytes long.
+    Misaligned {
+        /// The meta's length.
+        meta_length: u64,
+    },
+    /// A number is past what its field holds: an id or a version past 2^53 − 1, or a frame's
+    /// length past a `u32`.
+    OutOfRange {
+        /// The number.
+        value: u64,
+    },
+    /// A handle's text isn't 64 lowercase hex digits.
+    InvalidHandle,
 }
 
 impl DecodeError {
@@ -29,7 +54,12 @@ impl DecodeError {
         match self {
             DecodeError::Truncated { .. } => "truncated",
             DecodeError::TrailingBytes { .. } => "trailing-bytes",
-            DecodeError::InvalidUtf8 => "invalid-utf8",
+            DecodeError::BadMagic => "bad-magic",
+            DecodeError::UnknownKind { .. } => "unknown-kind",
+            DecodeError::UnknownVersion { .. } => "unknown-version",
+            DecodeError::Misaligned { .. } => "misaligned",
+            DecodeError::OutOfRange { .. } => "out-of-range",
+            DecodeError::InvalidHandle => "invalid-handle",
         }
     }
 }
@@ -43,7 +73,21 @@ impl fmt::Display for DecodeError {
             DecodeError::TrailingBytes { extra } => {
                 write!(f, "trailing bytes: {extra} after the message")
             }
-            DecodeError::InvalidUtf8 => f.write_str("invalid UTF-8 in a text"),
+            DecodeError::BadMagic => f.write_str("bad magic: not a frame"),
+            DecodeError::UnknownKind { kind } => write!(f, "unknown kind: {kind}"),
+            DecodeError::UnknownVersion { kind, major } => {
+                write!(f, "unknown version: major {major} of kind {kind}")
+            }
+            DecodeError::Misaligned { meta_length } => {
+                write!(
+                    f,
+                    "misaligned: a meta of {meta_length} bytes, not a multiple of 8"
+                )
+            }
+            DecodeError::OutOfRange { value } => write!(f, "out of range: {value}"),
+            DecodeError::InvalidHandle => {
+                f.write_str("invalid handle: not 64 lowercase hex digits")
+            }
         }
     }
 }

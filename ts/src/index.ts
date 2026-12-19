@@ -2,6 +2,9 @@
  * tetera2's data plane in TypeScript: the messages the core, the renderer and the devices send
  * each other as bytes (tetera2's ADR-0002), as the Rust crate `tetera2-protocol` reads them.
  *
+ * - **The names** every message uses: {@link Handle}, {@link EntityId} and {@link Version}.
+ * - **Every binary message is a {@link Frame}:** a header with a magic, a kind, a version and the
+ *   lengths of its meta and its body (docs/protocol.md).
  * - **Fixtures are the contract:** every message has binary fixtures under `fixtures/`, which this
  *   package and the Rust crate are both tested against (fixtures/README.md).
  * - **A reader refuses what it doesn't know** rather than misread it: each way bytes can be wrong
@@ -11,4 +14,22 @@
  */
 
 export { DecodeError, type DecodeErrorCode } from './error.js'
-export { decodeHello, type Hello } from './hello.js'
+export { FRAME_HEADER_LENGTH, FRAME_MAGIC, type Frame, decodeFrame, encodeFrame } from './frame.js'
+export {
+  HANDLE_LENGTH,
+  MAX_SAFE,
+  type EntityId,
+  type Handle,
+  type Version,
+  decodeEntityId,
+  decodeHandle,
+  decodeVersion,
+  encodeEntityId,
+  encodeVersion,
+  handleBytes,
+  handleFromHex,
+  nextVersion,
+  parseHandle,
+  toEntityId,
+  toVersion,
+} from './ids.js'

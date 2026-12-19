@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "Kind 65535, major 255 and minor 255, the largest each holds, with a meta of 16 bytes: read unsigned.",
+  "value": { "kind": 65535, "major": 255, "minor": 255, "meta": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff", "body": "" }
+}

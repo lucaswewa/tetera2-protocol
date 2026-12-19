@@ -18,7 +18,7 @@
 ## The contract
 
 - **Every message has fixtures,** and the crate and the package both decode every one: [`fixtures/README.md`](fixtures/README.md) says how.
-- **Every binary message is self-describing:** a magic number, a format version, a kind and its lengths, so a reader refuses what it doesn't know instead of misreading it.
+- **Every binary message is self-describing,** a frame ([`docs/protocol.md`](docs/protocol.md)): a magic number, a kind, its format version and its lengths, so a reader refuses what it doesn't know instead of misreading it. A change to the protocol changes that page with its fixtures.
 - **The subscription negotiates the protocol's version,** so a client and a core of different releases find out at once.
 - **A released fixture never changes.** A new encoding gets a new version and new fixtures; readers keep decoding the old ones for as long as they're supported.
 - **Additions within a minor version, breaks in a new one,** while it's 0.x.

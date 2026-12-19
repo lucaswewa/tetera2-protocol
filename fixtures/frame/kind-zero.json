@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "Kind 0, which is never a kind. Its major 0, its meta's length 3 and its missing bytes are checked after.",
+  "error": "unknown-kind"
+}

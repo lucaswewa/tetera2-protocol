@@ -1,30 +1,25 @@
 // The reader's own tests, as the Rust crate's `read::tests`.
 
 import { describe, expect, it } from 'vitest'
-import { DecodeError } from '../src/index.js'
 import { Reader } from '../src/read.js'
-
-/** The code of the `DecodeError` that `read` throws. */
-function refusal(read: () => unknown): string {
-  try {
-    read()
-  } catch (error) {
-    if (error instanceof DecodeError) return error.code
-    throw error
-  }
-  throw new Error('nothing refused')
-}
+import { refusal } from './refusal.js'
 
 describe('the reader', () => {
   it('reads integers little-endian', () => {
-    const reader = new Reader(new Uint8Array([0x01, 0x02, 0x03, 0x04, 0x05, 0x06]))
-    expect(reader.u16()).toBe(0x0201)
-    expect(reader.u32()).toBe(0x06050403)
+    const reader = new Reader(new Uint8Array(Array.from({ length: 15 }, (_, i) => i + 1)))
+    expect(reader.u8()).toBe(0x01)
+    expect(reader.u16()).toBe(0x0302)
+    expect(reader.u32()).toBe(0x07060504)
+    expect(reader.u64()).toBe(0x0f0e0d0c0b0a0908n)
     reader.finish()
   })
 
-  it('reads a u32 past 2^31 as positive', () => {
-    expect(new Reader(new Uint8Array([0xff, 0xff, 0xff, 0xff])).u32()).toBe(0xffffffff)
+  it('reads integers past their sign bit as positive', () => {
+    const reader = new Reader(new Uint8Array(15).fill(0xff))
+    expect(reader.u8()).toBe(0xff)
+    expect(reader.u16()).toBe(0xffff)
+    expect(reader.u32()).toBe(0xffffffff)
+    expect(reader.u64()).toBe(0xffffffffffffffffn)
   })
 
   it('reads within a view of a larger buffer', () => {
@@ -42,9 +37,5 @@ describe('the reader', () => {
     const reader = new Reader(new Uint8Array([0x01, 0x02, 0x03]))
     reader.u16()
     expect(refusal(() => reader.finish())).toBe('trailing-bytes')
-  })
-
-  it("refuses a text that isn't UTF-8", () => {
-    expect(refusal(() => new Reader(new Uint8Array([0x68, 0xff])).utf8(2))).toBe('invalid-utf8')
   })
 })

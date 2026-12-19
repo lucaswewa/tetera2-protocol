@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "frame cut after 15 bytes, one short of its header.",
+  "error": "truncated"
+}

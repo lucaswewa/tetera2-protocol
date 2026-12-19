@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "Text, here JSON, is never read as a frame: no UTF-8 text starts with 0x89.",
+  "error": "bad-magic"
+}

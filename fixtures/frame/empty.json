@@ -1,0 +1,5 @@
+{
+  "message": "frame",
+  "about": "No bytes at all: not yet wrong, but short of a header.",
+  "error": "truncated"
+}

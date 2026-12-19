@@ -1,0 +1,5 @@
+{
+  "message": "handle-text",
+  "about": "The text, then a newline, as a file might end: refused.",
+  "error": "invalid-handle"
+}

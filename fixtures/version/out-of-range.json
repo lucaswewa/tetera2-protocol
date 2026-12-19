@@ -1,0 +1,5 @@
+{
+  "message": "version",
+  "about": "2^53, one past the largest: refused, so neither side reads a version the other can't.",
+  "error": "out-of-range"
+}
