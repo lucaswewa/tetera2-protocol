@@ -12,12 +12,30 @@ ts/                       the TypeScript package, @tetera2/protocol
 docs/protocol.md          the contract in prose: the names, the frame, JSON, the subscription, the data socket, meshes
 docs/adr/                 this repository's decisions, such as its mesh codec
 fixtures/                 each message's bytes and what they decode to, which both are tested against
+CHANGELOG.md              what each release adds and changes
 xtask/                    the gate, local CI and releases, adapted from tetera2's
 deny.toml                 cargo-deny's checks: the licences allowed, advisories, the sources of crates
 CLAUDE.md                 the rules for working here: the contract, delivering a change, dependencies, checks
 ```
 
 [`fixtures/README.md`](fixtures/README.md) says what a fixture is, and how the two harnesses read them.
+
+## Using a release
+
+Each release is a tag, `v<version>`, with its GitHub release: [`CHANGELOG.md`](CHANGELOG.md) says what each holds.
+
+- **The crate,** as a git dependency on the tag:
+
+  ```toml
+  [dependencies]
+  tetera2-protocol = { git = "https://github.com/lucaswewa/tetera2-protocol", tag = "v0.1.0" }
+  ```
+
+- **The package,** as the release's tarball, which its `SHA256SUMS` lists. npm records its integrity hash in the lockfile:
+
+  ```powershell
+  npm install https://github.com/lucaswewa/tetera2-protocol/releases/download/v0.1.0/tetera2-protocol-0.1.0.tgz
+  ```
 
 ## Setting up
 
@@ -62,4 +80,4 @@ Windows 11 on x86_64 only (CLAUDE.md).
 
 ## Status
 
-The workspace, the package and the fixtures (P0.1), local CI and releases (P0.2), then the names and the frame every message uses (P2.1), the subscription and what a change says (P2.2), and the data socket's frames, which ask for content, cancel it and bring it back (P2.3): [`docs/protocol.md`](docs/protocol.md). Mesh chunks come in P2.5.
+**0.1.0** ([`CHANGELOG.md`](CHANGELOG.md)): the names and the frame every message uses, the subscription and what a change says, the data socket's frames, which ask for content, cancel it and bring it back, the mesh codec, and meshes, in levels of detail and clusters: [`docs/protocol.md`](docs/protocol.md). Next, in the plan's milestone 3, mesh chunks gain edges, for snapping and wide lines, and their parts' ids, for picking.

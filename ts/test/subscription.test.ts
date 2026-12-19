@@ -1,6 +1,7 @@
 // The subscription's and the changes' own tests, as the Rust crate's `subscription::tests` and
 // `scene::tests`.
 
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   type Change,
@@ -19,6 +20,17 @@ import { refusal } from './refusal.js'
 
 const HANDLE = parseHandle('ab'.repeat(32))
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+
+describe('the protocol', () => {
+  it("is the release's major and minor", () => {
+    // So that a release of another minor can't speak this one's protocol: the crate's own test
+    // holds it to Cargo.toml.
+    const { version } = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as { version: string }
+    expect(PROTOCOL).toBe(version.split('.').slice(0, 2).join('.'))
+  })
+})
 
 describe('a subscribe', () => {
   it('survives encoding, with since and without', () => {

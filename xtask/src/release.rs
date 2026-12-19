@@ -3,10 +3,10 @@
 //! The crate is released by its tag alone: the core, the renderer and the devices depend on it
 //! by git tag (tetera2's ADR-0003). The package is released as a tarball. On a fresh clone of the
 //! tag, the tag's own xtask checks that the tag names the crate's and the package's version,
-//! runs every check as `ci` does, and, only if all of that passed, packs the package with
-//! `npm pack`, as `tetera2-protocol-<version>.tgz`, and writes its `SHA256SUMS`. They are copied
-//! to `dist/<tag>/`. Publishing them is the owner's: pushing the tag and making the GitHub
-//! release.
+//! which the CHANGELOG dates, runs every check as `ci` does, and, only if all of that passed,
+//! packs the package with `npm pack`, as `tetera2-protocol-<version>.tgz`, and writes its
+//! `SHA256SUMS`. They are copied to `dist/<tag>/`. Publishing them is the owner's: pushing the tag
+//! and making the GitHub release.
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ use crate::exec;
 use crate::gate;
 use crate::steps::Step;
 
-const TAG: &str = "the tag names the crate's and the package's version";
+const TAG: &str = "the tag names the version: the crate's, the package's and the CHANGELOG's";
 const PACK: &str = "ts: npm pack";
 const SUMS: &str = "checksums: SHA256SUMS";
 
@@ -101,7 +101,7 @@ fn tarball(version: &str) -> String {
 }
 
 /// The tag must be `v` and the version, which the crate and the package share: the tarball is
-/// named for it.
+/// named for it. The CHANGELOG must date it.
 fn check_tag(root: &Path, tag: &str) -> Result<(), String> {
     // Cargo.lock as Cargo wrote it, which every `--locked` step, the commit's xtask's build
     // first, holds to Cargo.toml.
@@ -110,7 +110,36 @@ fn check_tag(root: &Path, tag: &str) -> Result<(), String> {
     let crate_version = gate::locked_version(&lock, "tetera2-protocol")
         .ok_or("Cargo.lock has no tetera2-protocol of the workspace's own")?;
     let package_version = package_version(&root.join("ts"))?;
-    versions_match(tag, &crate_version, &package_version)
+    versions_match(tag, &crate_version, &package_version)?;
+    let changelog = std::fs::read_to_string(root.join("CHANGELOG.md"))
+        .map_err(|e| format!("CHANGELOG.md: {e}"))?;
+    changelog_dates(&changelog, &crate_version)
+}
+
+/// The CHANGELOG must have the version's section, dated, as Keep a Changelog heads it:
+/// `## [0.1.0] - 2026-12-19`.
+fn changelog_dates(changelog: &str, version: &str) -> Result<(), String> {
+    let heading = format!("## [{version}] - ");
+    let dated = changelog
+        .lines()
+        .filter_map(|line| line.strip_prefix(&heading))
+        .any(is_date);
+    if dated {
+        Ok(())
+    } else {
+        Err(format!(
+            "CHANGELOG.md has no section for {version}: `{heading}` then its date, YYYY-MM-DD"
+        ))
+    }
+}
+
+/// A date as `YYYY-MM-DD`: digits, with a dash after the year and the month.
+fn is_date(text: &str) -> bool {
+    text.len() == 10
+        && text.bytes().enumerate().all(|(at, byte)| match at {
+            4 | 7 => byte == b'-',
+            _ => byte.is_ascii_digit(),
+        })
 }
 
 fn versions_match(tag: &str, crate_version: &str, package_version: &str) -> Result<(), String> {
@@ -215,6 +244,29 @@ mod tests {
                 .unwrap_err()
                 .contains("must be one version")
         );
+    }
+
+    #[test]
+    fn the_changelog_must_date_the_version() {
+        let changelog = "# Changelog\n\n## [Unreleased]\n\n## [0.3.1] - 2026-12-19\n\n### Added\n";
+        assert_eq!(changelog_dates(changelog, "0.3.1"), Ok(()));
+        for (changelog, version) in [
+            (changelog, "0.3.0"),
+            ("## [Unreleased]\n", "0.3.1"),
+            ("## [0.3.1]\n", "0.3.1"),
+            ("## [0.3.1] - soon\n", "0.3.1"),
+            ("## [0.3.1] - 2026-12-1\n", "0.3.1"),
+            ("## [0.3.1] - 2026/12/19\n", "0.3.1"),
+            ("### [0.3.1] - 2026-12-19\n", "0.3.1"),
+            ("## [0.3.10] - 2026-12-19\n", "0.3.1"),
+        ] {
+            assert!(
+                changelog_dates(changelog, version)
+                    .unwrap_err()
+                    .contains("no section for"),
+                "{changelog:?}"
+            );
+        }
     }
 
     #[test]

@@ -90,6 +90,14 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn the_protocol_is_the_release_s_major_and_minor() {
+        // So that a release of another minor can't speak this one's protocol: the package's own
+        // test holds it to ts/package.json.
+        let version: Vec<&str> = env!("CARGO_PKG_VERSION").split('.').collect();
+        assert_eq!(PROTOCOL, version[..2].join("."));
+    }
+
+    #[test]
     fn subscribe_leaves_out_since_for_a_client_with_nothing() {
         let fresh = ClientMessage::Subscribe {
             topic: Topic::Scene,
