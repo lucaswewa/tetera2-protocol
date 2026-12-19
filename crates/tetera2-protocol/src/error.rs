@@ -46,6 +46,14 @@ pub enum DecodeError {
     },
     /// A handle's text isn't 64 lowercase hex digits.
     InvalidHandle,
+    /// A field holds a value the reader doesn't know, such as a response's status, or padding
+    /// that isn't zero.
+    UnknownValue {
+        /// The field.
+        field: &'static str,
+        /// Its value.
+        value: u64,
+    },
 }
 
 impl DecodeError {
@@ -60,6 +68,7 @@ impl DecodeError {
             DecodeError::Misaligned { .. } => "misaligned",
             DecodeError::OutOfRange { .. } => "out-of-range",
             DecodeError::InvalidHandle => "invalid-handle",
+            DecodeError::UnknownValue { .. } => "unknown-value",
         }
     }
 }
@@ -87,6 +96,9 @@ impl fmt::Display for DecodeError {
             DecodeError::OutOfRange { value } => write!(f, "out of range: {value}"),
             DecodeError::InvalidHandle => {
                 f.write_str("invalid handle: not 64 lowercase hex digits")
+            }
+            DecodeError::UnknownValue { field, value } => {
+                write!(f, "unknown value: {value} in the {field}")
             }
         }
     }

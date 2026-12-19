@@ -1,0 +1,5 @@
+{
+  "message": "cancel",
+  "about": "B leaves the view before it's sent: the renderer cancels request 2.",
+  "value": { "id": 2 }
+}

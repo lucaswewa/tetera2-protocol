@@ -1,0 +1,5 @@
+{
+  "message": "response",
+  "about": "not-found with a body: only ok has one.",
+  "error": "trailing-bytes"
+}

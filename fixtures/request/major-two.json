@@ -1,0 +1,5 @@
+{
+  "message": "request",
+  "about": "A request of major 2, which this reader doesn't know: refused, not misread.",
+  "error": "unknown-version"
+}

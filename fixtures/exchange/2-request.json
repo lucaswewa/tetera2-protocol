@@ -1,0 +1,9 @@
+{
+  "message": "request",
+  "about": "Then for B, the mesh's fine level, to prefetch: request 2, at 100.",
+  "value": {
+    "id": 2,
+    "priority": 100,
+    "handle": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+  }
+}

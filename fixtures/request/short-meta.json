@@ -1,0 +1,5 @@
+{
+  "message": "request",
+  "about": "A request whose meta stops after 32 bytes, in its handle: truncated.",
+  "error": "truncated"
+}

@@ -1,0 +1,10 @@
+{
+  "message": "response",
+  "about": "Request 2 ends cancelled, with no content.",
+  "value": {
+    "id": 2,
+    "status": "cancelled",
+    "handle": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "content": ""
+  }
+}

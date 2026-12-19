@@ -1,0 +1,5 @@
+{
+  "message": "cancel",
+  "about": "A cancellation of minor 0 whose padding isn't zero: refused, it's a newer minor's to use.",
+  "error": "unknown-value"
+}

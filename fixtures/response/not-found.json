@@ -1,0 +1,10 @@
+{
+  "message": "response",
+  "about": "The core has no such content, or the session may not read it: the two look the same.",
+  "value": {
+    "id": 3,
+    "status": "not-found",
+    "handle": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+    "content": ""
+  }
+}

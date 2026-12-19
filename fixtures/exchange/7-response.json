@@ -1,0 +1,10 @@
+{
+  "message": "response",
+  "about": "C isn't the core's, or not this session's to read: not-found ends request 3, the last in flight.",
+  "value": {
+    "id": 3,
+    "status": "not-found",
+    "handle": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+    "content": ""
+  }
+}

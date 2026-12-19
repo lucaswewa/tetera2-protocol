@@ -1,0 +1,9 @@
+{
+  "message": "request",
+  "about": "The largest id and priority, 2^32 − 1 each: read unsigned.",
+  "value": {
+    "id": 4294967295,
+    "priority": 4294967295,
+    "handle": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  }
+}

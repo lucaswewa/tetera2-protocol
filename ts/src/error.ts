@@ -11,6 +11,7 @@ export type DecodeErrorCode =
   | 'misaligned'
   | 'out-of-range'
   | 'invalid-handle'
+  | 'unknown-value'
   | 'invalid-json'
   | 'invalid-message'
 
