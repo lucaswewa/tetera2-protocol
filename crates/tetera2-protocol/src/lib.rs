@@ -6,6 +6,9 @@
 //! - **The names** every message uses: [`Handle`], [`EntityId`] and [`Version`].
 //! - **Every binary message is a [`Frame`]:** a header with a magic, a kind, a version and the
 //!   lengths of its meta and its body (`docs/protocol.md`).
+//! - **The subscription's messages,** JSON as serde reads and writes it: [`subscription`] for
+//!   subscribing, resuming and resyncing, and [`scene`] for what a change says. serde_json reads
+//!   them exactly with its `float_roundtrip` feature.
 //! - **Fixtures are the contract:** every message has binary fixtures under `fixtures/`, which this
 //!   crate and the TypeScript package `@tetera2/protocol` are both tested against
 //!   (`fixtures/README.md`).
@@ -17,6 +20,8 @@ pub mod frame;
 mod hex;
 mod ids;
 mod read;
+pub mod scene;
+pub mod subscription;
 
 pub use error::DecodeError;
 pub use frame::Frame;

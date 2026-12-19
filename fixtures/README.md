@@ -5,7 +5,7 @@ The data plane's contract, as bytes. Each fixture is a message's bytes and a des
 ## A fixture
 
 - **Two files with one name:** `<name>.bin`, the bytes, and `<name>.json`, their description.
-  - A fixture's name is its path under `fixtures/` without the extension, with `/` between folders, such as `frame/bad-magic`. Each message's fixtures are in a folder of their own.
+  - A fixture's name is its path under `fixtures/` without the extension, with `/` between folders, such as `frame/bad-magic`. Each message's fixtures are in a folder of their own, and a story's, such as `session/`, in its own, numbered in order.
 - **The description** is a JSON object with these fields, and no others:
 
   | Field | |
@@ -18,7 +18,9 @@ The data plane's contract, as bytes. Each fixture is a message's bytes and a des
   Exactly one of `value` and `error`.
 - **A value is plain JSON:**
   - integers are numbers. Every integer of the protocol fits a JavaScript number exactly: ids and versions stop at 2<sup>53</sup> − 1 ([`docs/protocol.md`](../docs/protocol.md), Names);
-  - bytes, such as a frame's meta and body, are their lowercase hex, two digits a byte.
+  - numbers compare by value, as JavaScript sees them: `1` and `1.0` are one number;
+  - bytes, such as a frame's meta and body, are their lowercase hex, two digits a byte;
+  - a JSON message's value is the message itself, with only the fields its reader knows.
 
 ## The error codes
 
@@ -34,6 +36,10 @@ Each way bytes can be wrong has a code, the same on both sides: `DecodeError::co
 | `misaligned` | are a frame whose meta isn't a multiple of 8 bytes long |
 | `out-of-range` | hold a number past its field: an id or a version past 2<sup>53</sup> − 1 |
 | `invalid-handle` | are a handle's text that isn't 64 lowercase hex digits |
+| `invalid-json` | aren't one JSON value in UTF-8 |
+| `invalid-message` | are JSON, but not the message: a field missing or of the wrong type, a `type` or an `op` the reader doesn't know, a number out of its range |
+
+Rust's crate has no JSON reader of its own: serde_json reads its types, and the harness gives its errors these two codes, as [`docs/protocol.md`](../docs/protocol.md) says.
 
 ## The messages
 
@@ -44,6 +50,10 @@ Each way bytes can be wrong has a code, the same on both sides: `DecodeError::co
 | `handle-text` | a handle's text, as its bytes: 64 lowercase hex digits | its text |
 | `entity-id` | an id, a little-endian `u64` | the id |
 | `version` | a version, a little-endian `u64` | the version |
+| `client-message` | what a client sends the subscription, in JSON | the message |
+| `server-message` | what the core sends it, in JSON | the message |
+| `change` | a change, in JSON | the change |
+| `snapshot` | a snapshot's content, in JSON | the snapshot |
 
 The kinds of frame each get their own message, and their own folder, when a phase adds them.
 

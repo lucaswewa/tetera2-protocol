@@ -1,0 +1,26 @@
+{
+  "message": "server-message",
+  "about": "Change 42: a mesh added.",
+  "value": {
+    "type": "changes",
+    "changes": [
+      {
+        "version": 42,
+        "session": "s1",
+        "command": "c1",
+        "operations": [
+          {
+            "op": "entity-added",
+            "entity": {
+              "id": 7,
+              "kind": "mesh",
+              "transform": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+              "material": { "color": [0.8, 0.8, 0.8], "opacity": 1.0 },
+              "data": { "mesh": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

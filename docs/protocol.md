@@ -2,7 +2,7 @@
 
 The data plane's contract, in prose: what the crate and the package both read, and the core and the renderer write. The fixtures pin it down byte by byte ([`fixtures/README.md`](../fixtures/README.md)); where this page and a fixture disagree, the fixture wins and this page is fixed.
 
-Integers are little-endian, everywhere.
+Binary integers are little-endian, everywhere. JSON messages follow [JSON](#json).
 
 ## Names
 
@@ -26,6 +26,7 @@ Both are integers from 0 to 2<sup>53</sup> − 1, the largest a JavaScript numbe
 - **in binary,** a `u64`;
 - **in JSON,** a number;
 - **past 2<sup>53</sup> − 1,** both sides refuse it, as `out-of-range`, so that neither reads a value the other can't. At a million versions a second, 2<sup>53</sup> lasts 285 years.
+- **in JSON, by its value:** `42`, `42.0` and `4.2e1` are all 42, since a JavaScript reader can't tell them apart. A writer writes `42`.
 
 ## Frames
 
@@ -77,3 +78,99 @@ A reader checks a header in this order, and refuses it at the first check that f
 | 7 | and no more | `trailing-bytes` |
 
 A reader of a given kind then refuses another kind as `unknown-kind`, and a major it doesn't know as `unknown-version`.
+
+## JSON
+
+The subscription's messages are JSON text, one a WebSocket text message.
+
+- **UTF-8, with nothing around the value:** no BOM, nothing after it. Bytes that aren't one JSON value are refused as `invalid-json`.
+- **A message is an object with a `type`,** and its other fields by name. A JSON value that isn't one of the messages is refused as `invalid-message`: a field missing or of the wrong type, a `type` or an `op` the reader doesn't know, a number out of its range.
+- **A field the reader doesn't know is passed over,** not refused: it's a newer minor's addition. The message decodes to the fields the reader knows.
+- **A `type` or an `op` the reader doesn't know is refused.** A new one is a break, so it needs a new minor, which the subscription negotiates.
+- **Numbers:**
+  - floats, such as a transform's, are read exactly, as JavaScript reads them. serde_json needs its `float_roundtrip` feature for that;
+  - a number past an `f64` is refused as `invalid-json`, as serde_json refuses it.
+- **What the fixtures don't pin,** where readers may differ: a key twice in one object, a text with a lone surrogate, and an unknown field nested more than 100 deep. Writers write none of them.
+
+In Rust, the crate's types are serde's, and serde_json reads them from text, `from_str`, after the bytes are checked as UTF-8: `from_slice` passes over a byte that isn't UTF-8 in a field it skips. serde_json's `Syntax` and `Eof` errors are `invalid-json`, and its `Data` errors `invalid-message`. In TypeScript, the package's decoders read and check them, from text or from bytes.
+
+## The subscription
+
+How a client follows the document or the scene ([ADR-0002](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0002-the-control-and-data-planes.md), decision 4). It's a WebSocket route of the core's own. On a socket that authenticates with its first message, teta-wot's `{"authorization": "Bearer …"}`, the subscription starts after it.
+
+### Subscribing
+
+The client sends one `subscribe`, and nothing after it:
+
+```json
+{ "type": "subscribe", "topic": "scene", "since": 41, "protocol": "0.1" }
+```
+
+| Field | |
+|---|---|
+| `topic` | `doc`, for the UI's stores, or `scene`, for the renderer |
+| `since` | the last version the client applied. Absent, or `null`, for a client with nothing yet |
+| `protocol` | the protocol's version the client speaks: the release's major and minor, `0.1` for every 0.1.x |
+
+The core reads `protocol` first, alone, and answers `unsupported-protocol` before it reads the rest. So a client of another minor finds out at once, even when the rest of its `subscribe` is new.
+
+### What the core sends
+
+| `type` | Fields | |
+|---|---|---|
+| `snapshot` | `version`, `handle` | the topic at `version`, as content: a [snapshot](#snapshots). The changes after it follow |
+| `changes` | `changes` | a batch of [changes](#changes), in version order |
+| `resync` | | the client fell behind: the core closes the socket |
+| `error` | `code`, `message`, and `supported` with `unsupported-protocol` | the core closes the socket |
+
+- **Its first answer to `subscribe` comes at once:**
+  - the changes after `since`, while the core still retains them: a batch, empty if the client is up to date;
+  - otherwise a snapshot, then the changes after it;
+  - or an error.
+- **Versions only go up across messages,** but they skip: a topic's changes are only the ones it shows, so the scene's skip what isn't drawn. A client applies a change only if its version is greater than the last it applied.
+- **A client reconnects by subscribing again,** `since` the last version it applied, after a lost connection and after `resync` alike. The core answers with a snapshot if that version is no longer retained.
+- **An error's `code`** is one of these, or another a newer core sends; the client shows the `message` of one it doesn't know.
+
+  | Code | |
+  |---|---|
+  | `unsupported-protocol` | the core doesn't speak the client's `protocol`. `supported` lists those it does |
+  | `invalid-message` | the client sent what isn't a `subscribe`, or a second one |
+
+### Changes
+
+A change is what one command did to the topic, at the version it made:
+
+| Field | |
+|---|---|
+| `version` | the version the command made |
+| `session` | the session that sent the command |
+| `command` | the command's id: it flows into its jobs, changes and data (ADR-0002, decision 8) |
+| `operations` | what happened to the entities, in order |
+
+| `op` | Fields | |
+|---|---|---|
+| `entity-added` | `entity` | a whole [entity](#entities) |
+| `entity-removed` | `id` | |
+| `transform-changed` | `id`, `transform` | |
+| `material-changed` | `id`, `material` | |
+| `data-changed` | `id`, `data` | the entity's handles, all of them |
+
+### Entities
+
+| Field | |
+|---|---|
+| `id` | its `EntityId` |
+| `kind` | what it is, such as `mesh`. Any text: a client draws or lists the kinds it knows, and passes over the rest |
+| `transform` | where it is: a 4 × 4 matrix of `f64`, in 16 numbers, column by column |
+| `material` | `color`, in sRGB, 3 numbers from 0 to 1, and `opacity`, from 0 to 1 |
+| `data` | its data's handles, by name, such as `{"mesh": "…"}`. The names are its kind's |
+
+The renderer clamps a colour or an opacity past 0 to 1; the decoders don't refuse one.
+
+### Snapshots
+
+A snapshot is content, JSON text under its handle: the topic's entities at a version.
+
+```json
+{ "topic": "scene", "version": 50, "entities": [] }
+```

@@ -1,0 +1,29 @@
+{
+  "message": "change",
+  "about": "One change with each op: an entity added, moved, recoloured, its data changed, then removed.",
+  "value": {
+    "version": 42,
+    "session": "s1",
+    "command": "c1",
+    "operations": [
+      {
+        "op": "entity-added",
+        "entity": {
+          "id": 7,
+          "kind": "mesh",
+          "transform": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+          "material": { "color": [0.8, 0.8, 0.8], "opacity": 1.0 },
+          "data": { "mesh": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f" }
+        }
+      },
+      {
+        "op": "transform-changed",
+        "id": 7,
+        "transform": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 12.5, -3.25, 0.125, 1.0]
+      },
+      { "op": "material-changed", "id": 7, "material": {"color": [0.0, 0.5, 0.5], "opacity": 0.75} },
+      { "op": "data-changed", "id": 7, "data": {} },
+      { "op": "entity-removed", "id": 7 }
+    ]
+  }
+}

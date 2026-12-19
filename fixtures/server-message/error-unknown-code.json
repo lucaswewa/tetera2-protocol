@@ -1,0 +1,5 @@
+{
+  "message": "server-message",
+  "about": "An error's code is open: one this reader doesn't know still decodes, for its message.",
+  "value": { "type": "error", "code": "too-many-clients", "message": "try again later" }
+}

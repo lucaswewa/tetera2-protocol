@@ -94,6 +94,35 @@ impl<'de> Deserialize<'de> for Handle {
     }
 }
 
+/// Reads a JSON number by its value, as JavaScript does: `42`, `42.0` and `4.2e1` are all 42
+/// (`docs/protocol.md`, Names). The range is checked after.
+struct SafeInteger;
+
+impl de::Visitor<'_> for SafeInteger {
+    type Value = u64;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("an integer from 0 to 2^53 − 1")
+    }
+
+    fn visit_u64<E: de::Error>(self, value: u64) -> Result<u64, E> {
+        Ok(value)
+    }
+
+    fn visit_i64<E: de::Error>(self, value: i64) -> Result<u64, E> {
+        u64::try_from(value).map_err(|_| E::invalid_value(de::Unexpected::Signed(value), &self))
+    }
+
+    fn visit_f64<E: de::Error>(self, value: f64) -> Result<u64, E> {
+        // At most 2^53 − 1, so the cast is exact; -0.0 is 0.
+        if value.fract() == 0.0 && (0.0..=MAX_SAFE as f64).contains(&value) {
+            Ok(value as u64)
+        } else {
+            Err(E::invalid_value(de::Unexpected::Float(value), &self))
+        }
+    }
+}
+
 /// An integer from 0 to [`MAX_SAFE`]: in binary a little-endian `u64`, in JSON a number.
 macro_rules! safe_integer {
     ($(#[$doc:meta])* $name:ident) => {
@@ -156,7 +185,8 @@ macro_rules! safe_integer {
 
         impl<'de> Deserialize<'de> for $name {
             fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-                $name::new(u64::deserialize(deserializer)?).map_err(de::Error::custom)
+                // `any`, not `u64`: inside a tagged enum, serde hands a float only to `any`.
+                $name::new(deserializer.deserialize_any(SafeInteger)?).map_err(de::Error::custom)
             }
         }
     };
@@ -258,7 +288,23 @@ mod tests {
             serde_json::from_str::<Version>("9007199254740991").unwrap(),
             Version::MAX
         );
-        for refused in ["9007199254740992", "-1", "1.5", "\"42\""] {
+        for (by_value, value) in [("42.0", 42), ("4.2e1", 42), ("-0.0", 0), ("0", 0)] {
+            assert_eq!(
+                serde_json::from_str::<EntityId>(by_value)
+                    .map(u64::from)
+                    .unwrap(),
+                value
+            );
+        }
+        for refused in [
+            "9007199254740992",
+            "9007199254740992.0",
+            "1e300",
+            "-1",
+            "1.5",
+            "\"42\"",
+            "null",
+        ] {
             assert!(
                 serde_json::from_str::<Version>(refused).is_err(),
                 "{refused}"

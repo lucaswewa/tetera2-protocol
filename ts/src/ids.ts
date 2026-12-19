@@ -76,7 +76,8 @@ function safe(value: number | bigint): number {
       ? value >= 0n && value <= BigInt(MAX_SAFE)
       : Number.isSafeInteger(value) && value >= 0
   if (!inRange) throw new DecodeError('out-of-range', `${value} isn't from 0 to 2^53 − 1`)
-  return Number(value)
+  // + 0, so -0, which JSON can hold, is 0.
+  return Number(value) + 0
 }
 
 /** Reads a little-endian `u64` from all of `bytes`, at most 2^53 − 1. */

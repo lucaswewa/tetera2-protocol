@@ -9,6 +9,10 @@ import { isDeepStrictEqual } from 'node:util'
 import { describe, expect, it } from 'vitest'
 import {
   DecodeError,
+  decodeChange,
+  decodeClientMessage,
+  decodeServerMessage,
+  decodeSnapshot,
   decodeEntityId,
   decodeFrame,
   decodeHandle,
@@ -33,6 +37,10 @@ const decoders = new Map<string, (bytes: Uint8Array) => unknown>([
   ['handle-text', handleFromHex],
   ['entity-id', decodeEntityId],
   ['version', decodeVersion],
+  ['client-message', decodeClientMessage],
+  ['server-message', decodeServerMessage],
+  ['change', decodeChange],
+  ['snapshot', decodeSnapshot],
 ])
 
 /** What a fixture's bytes must do: decode to `value`, or be refused with the code `error`. */

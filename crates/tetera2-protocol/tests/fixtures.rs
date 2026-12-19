@@ -6,23 +6,85 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+use serde::de::DeserializeOwned;
+use serde_json::error::Category;
 use serde_json::{Map, Value};
+use tetera2_protocol::scene::Change;
+use tetera2_protocol::subscription::{ClientMessage, ServerMessage, Snapshot};
 use tetera2_protocol::{DecodeError, EntityId, Frame, Handle, Version};
+
+/// Why bytes were refused: an error's code, and what it says.
+#[derive(Debug)]
+struct Refusal {
+    code: &'static str,
+    detail: String,
+}
+
+impl From<DecodeError> for Refusal {
+    fn from(error: DecodeError) -> Self {
+        Refusal {
+            code: error.code(),
+            detail: error.to_string(),
+        }
+    }
+}
 
 /// The decoder for each message a fixture can name, its result as JSON. `None` for a message this
 /// side can't decode, which fails the fixture.
-fn decode(message: &str, bytes: &[u8]) -> Option<Result<Value, DecodeError>> {
-    fn json(decoded: impl Serialize) -> Value {
-        serde_json::to_value(decoded).expect("a decoded message serializes")
+fn decode(message: &str, bytes: &[u8]) -> Option<Result<Value, Refusal>> {
+    fn binary(decoded: Result<impl Serialize, DecodeError>) -> Result<Value, Refusal> {
+        Ok(serde_json::to_value(decoded?).expect("a decoded message serializes"))
     }
     Some(match message {
-        "frame" => Frame::decode(bytes).map(json),
-        "handle" => Handle::decode(bytes).map(json),
-        "handle-text" => Handle::from_hex(bytes).map(json),
-        "entity-id" => EntityId::decode(bytes).map(json),
-        "version" => Version::decode(bytes).map(json),
+        "frame" => binary(Frame::decode(bytes)),
+        "handle" => binary(Handle::decode(bytes)),
+        "handle-text" => binary(Handle::from_hex(bytes)),
+        "entity-id" => binary(EntityId::decode(bytes)),
+        "version" => binary(Version::decode(bytes)),
+        "client-message" => json::<ClientMessage>(bytes),
+        "server-message" => json::<ServerMessage>(bytes),
+        "change" => json::<Change>(bytes),
+        "snapshot" => json::<Snapshot>(bytes),
         _ => return None,
     })
+}
+
+/// A JSON message, read by serde_json and written back: its errors' codes as
+/// `docs/protocol.md` gives them. From text, since `from_slice` passes over a byte that isn't
+/// UTF-8 in a field it skips.
+fn json<T: DeserializeOwned + Serialize>(bytes: &[u8]) -> Result<Value, Refusal> {
+    let text = std::str::from_utf8(bytes).map_err(|error| Refusal {
+        code: "invalid-json",
+        detail: error.to_string(),
+    })?;
+    match serde_json::from_str::<T>(text) {
+        Ok(message) => Ok(serde_json::to_value(message).expect("a message serializes")),
+        Err(error) => Err(Refusal {
+            code: match error.classify() {
+                Category::Syntax | Category::Eof => "invalid-json",
+                Category::Data => "invalid-message",
+                Category::Io => unreachable!("no I/O from a slice"),
+            },
+            detail: error.to_string(),
+        }),
+    }
+}
+
+/// Whether two JSON values are the same, as JavaScript sees them: numbers by value, so `1` and
+/// `1.0` are one number.
+fn same(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(a), Value::Number(b)) => a.as_f64() == b.as_f64(),
+        (Value::Array(a), Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b))
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            a.len() == b.len()
+                && a.iter()
+                    .all(|(key, a)| b.get(key).is_some_and(|b| same(a, b)))
+        }
+        (a, b) => a == b,
+    }
 }
 
 /// What a fixture's bytes must do.
@@ -49,18 +111,18 @@ fn check(fixture: &Fixture, bytes: &[u8]) -> Result<(), String> {
         return Err(format!("no decoder for the message `{}`", fixture.message));
     };
     match (&fixture.expected, decoded) {
-        (Expected::Value(expected), Ok(value)) if value == *expected => Ok(()),
-        (Expected::Error(expected), Err(error)) if error.code() == expected => Ok(()),
+        (Expected::Value(expected), Ok(value)) if same(&value, expected) => Ok(()),
+        (Expected::Error(expected), Err(refusal)) if refusal.code == expected => Ok(()),
         (Expected::Value(expected), Ok(value)) => {
             Err(format!("decoded to {value}, not {expected}"))
         }
-        (Expected::Value(_), Err(error)) => Err(format!("refused: {error}")),
+        (Expected::Value(_), Err(refusal)) => Err(format!("refused: {}", refusal.detail)),
         (Expected::Error(expected), Ok(value)) => {
             Err(format!("decoded to {value}, not refused as `{expected}`"))
         }
-        (Expected::Error(expected), Err(error)) => Err(format!(
-            "refused as `{}` ({error}), not `{expected}`",
-            error.code()
+        (Expected::Error(expected), Err(refusal)) => Err(format!(
+            "refused as `{}` ({}), not `{expected}`",
+            refusal.code, refusal.detail
         )),
     }
 }

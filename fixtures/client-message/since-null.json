@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "since null is a client with nothing yet, as since absent is.",
+  "value": { "type": "subscribe", "topic": "scene", "protocol": "0.1" }
+}

@@ -5,6 +5,8 @@
  * - **The names** every message uses: {@link Handle}, {@link EntityId} and {@link Version}.
  * - **Every binary message is a {@link Frame}:** a header with a magic, a kind, a version and the
  *   lengths of its meta and its body (docs/protocol.md).
+ * - **The subscription's messages,** JSON, read and checked: subscribing, resuming and resyncing,
+ *   and what a change says.
  * - **Fixtures are the contract:** every message has binary fixtures under `fixtures/`, which this
  *   package and the Rust crate are both tested against (fixtures/README.md).
  * - **A reader refuses what it doesn't know** rather than misread it: each way bytes can be wrong
@@ -33,3 +35,24 @@ export {
   toEntityId,
   toVersion,
 } from './ids.js'
+export {
+  type Change,
+  type Data,
+  type Entity,
+  type Material,
+  type Operation,
+  type Transform,
+  decodeChange,
+} from './scene.js'
+export {
+  ERROR_CODES,
+  PROTOCOL,
+  type ClientMessage,
+  type ServerMessage,
+  type Snapshot,
+  type Topic,
+  decodeClientMessage,
+  decodeServerMessage,
+  decodeSnapshot,
+  encodeClientMessage,
+} from './subscription.js'

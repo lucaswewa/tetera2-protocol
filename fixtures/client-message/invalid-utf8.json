@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "A byte 0xff in the protocol's text: not UTF-8, so not JSON text.",
+  "error": "invalid-json"
+}

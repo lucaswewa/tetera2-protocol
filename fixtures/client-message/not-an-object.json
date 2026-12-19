@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "JSON, but an array, not a message.",
+  "error": "invalid-message"
+}

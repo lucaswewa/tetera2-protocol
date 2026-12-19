@@ -11,6 +11,8 @@ export type DecodeErrorCode =
   | 'misaligned'
   | 'out-of-range'
   | 'invalid-handle'
+  | 'invalid-json'
+  | 'invalid-message'
 
 /** Why bytes were refused. */
 export class DecodeError extends Error {

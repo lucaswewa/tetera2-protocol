@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "The renderer follows the scene since version 41, the last it applied.",
+  "value": { "type": "subscribe", "topic": "scene", "since": 41, "protocol": "0.1" }
+}

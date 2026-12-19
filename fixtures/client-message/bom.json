@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "A UTF-8 BOM, then a subscribe: not JSON text, and not dropped as a decoder might.",
+  "error": "invalid-json"
+}

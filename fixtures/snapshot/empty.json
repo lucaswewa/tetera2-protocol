@@ -1,0 +1,5 @@
+{
+  "message": "snapshot",
+  "about": "An empty document, at version 0.",
+  "value": { "topic": "doc", "version": 0, "entities": [] }
+}

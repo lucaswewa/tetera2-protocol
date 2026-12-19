@@ -1,0 +1,33 @@
+{
+  "message": "server-message",
+  "about": "Changes 43 and 45, in one batch: the mesh moved, then recoloured. 44 wasn't the scene's.",
+  "value": {
+    "type": "changes",
+    "changes": [
+      {
+        "version": 43,
+        "session": "s1",
+        "command": "c2",
+        "operations": [
+          {
+            "op": "transform-changed",
+            "id": 7,
+            "transform": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 12.5, -3.25, 0.125, 1.0]
+          }
+        ]
+      },
+      {
+        "version": 45,
+        "session": "s2",
+        "command": "c3",
+        "operations": [
+          {
+            "op": "material-changed",
+            "id": 7,
+            "material": { "color": [0.0, 0.5, 0.5], "opacity": 0.75 }
+          }
+        ]
+      }
+    ]
+  }
+}
