@@ -325,6 +325,8 @@ fn tools(clone: &Path) -> Vec<String> {
     rustc.arg("--version");
     let mut deny = Command::new("cargo");
     deny.args(["deny", "--version"]);
+    let mut runner = Command::new("wasm-bindgen-test-runner");
+    runner.arg("--version");
     let mut node = Command::new("node");
     node.arg("--version");
     let mut npm = exec::npm();
@@ -332,6 +334,7 @@ fn tools(clone: &Path) -> Vec<String> {
     vec![
         version(rustc, "rustc"),
         version(deny, "cargo-deny"),
+        version(runner, "wasm-bindgen-test-runner"),
         version(node, "Node"),
         version(npm, "npm"),
     ]

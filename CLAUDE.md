@@ -45,7 +45,7 @@
 
 ## Checks
 
-tetera2's [ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md). The two commands run the same checks: the lockfiles, formatting, clippy, the Rust tests, the crate's wasm build and cargo-deny, then the package's lint, typecheck and tests.
+tetera2's [ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md). The two commands run the same checks: the lockfiles, formatting, clippy, the Rust tests, the crate's wasm build, the codec's tests in wasm under Node, and cargo-deny, then the package's lint, typecheck and tests.
 
 - **Before each commit,** on the working tree; it stops at the first failure:
 

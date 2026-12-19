@@ -8,12 +8,21 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+meshopt-pure.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
-proptest.workspace = true
 # Read floats exactly, as JavaScript does (docs/protocol.md, JSON).
 serde_json = { workspace = true, features = ["float_roundtrip"] }
+
+# Natively only. meshopt's C++ needs a clang with the WebAssembly backend to build for wasm
+# (ADR-0001), and proptest's randomness needs getrandom's JavaScript backend.
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+meshopt.workspace = true
+proptest.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen-test.workspace = true
 
 [lints]
 workspace = true

@@ -11,12 +11,15 @@
 //!   them exactly with its `float_roundtrip` feature.
 //! - **The data socket's frames,** in [`data`]: requests, cancellations and responses, and
 //!   [`data::Requests`], a client's account of them.
+//! - **Meshes' codecs,** in [`codec`]: meshoptimizer's, written and read by meshopt-pure, in
+//!   Rust, natively and in wasm (`docs/adr/0001-the-mesh-codec.md`).
 //! - **Fixtures are the contract:** every message has binary fixtures under `fixtures/`, which this
 //!   crate and the TypeScript package `@tetera2/protocol` are both tested against
 //!   (`fixtures/README.md`).
 //! - **A reader refuses what it doesn't know** rather than misread it: each way bytes can be wrong
 //!   is a [`DecodeError`], with a code the TypeScript package shares.
 
+pub mod codec;
 pub mod data;
 mod error;
 pub mod frame;

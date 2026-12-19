@@ -1,2 +1,6 @@
 [alias]
 xtask = "run --quiet --package xtask --"
+
+# The crate's tests in wasm run under Node, in wasm-bindgen's test runner (README.md, Setting up).
+[target.wasm32-unknown-unknown]
+runner = "wasm-bindgen-test-runner"

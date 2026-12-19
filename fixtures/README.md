@@ -61,6 +61,8 @@ Rust's crate has no JSON reader of its own: serde_json reads its types, and the 
 
 Each kind of frame gets its own message, and its own folder, when a phase adds it.
 
+The mesh codec's test data isn't here: the codec isn't a message, and only the crate's tests read it, in `crates/tetera2-protocol/tests/data/` ([ADR-0001](../docs/adr/0001-the-mesh-codec.md)). The mesh chunks that hold its bytes are messages, with fixtures here.
+
 ## The harnesses
 
 `crates/tetera2-protocol/tests/fixtures.rs` and `ts/test/fixtures.test.ts` each read every fixture here.
