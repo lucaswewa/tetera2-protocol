@@ -5,9 +5,11 @@ import { DecodeError } from './error.js'
 import {
   type EntityId,
   type Handle,
+  type JobId,
   type Version,
   parseHandle,
   toEntityId,
+  toJobId,
   toVersion,
 } from './ids.js'
 
@@ -119,6 +121,7 @@ function named<T>(to: (value: number) => T, expected: string): Read<T> {
 
 export const version: Read<Version> = named(toVersion, 'a version')
 export const entityId: Read<EntityId> = named(toEntityId, 'an entity id')
+export const jobId: Read<JobId> = named(toJobId, 'a job id')
 
 export const handle: Read<Handle> = (value, at) => {
   try {

@@ -84,6 +84,19 @@ describe('what the core sends', () => {
     const snapshot = { topic: 'scene', version: 52, entities: [] }
     expect(decodeSnapshot(JSON.stringify(snapshot))).toEqual(snapshot)
   })
+
+  it('lists the jobs of a snapshot only when it says', () => {
+    const without = { topic: 'doc', version: 50, entities: [] }
+    expect(Object.keys(decodeSnapshot(JSON.stringify({ ...without, jobs: null })))).toEqual([
+      'topic',
+      'version',
+      'entities',
+    ])
+    const running = { ...without, jobs: [{ id: 3, status: 'running' }] }
+    expect(decodeSnapshot(JSON.stringify(running))).toEqual(running)
+    const refused = JSON.stringify({ ...without, jobs: [{ id: -1, status: 'running' }] })
+    expect(() => decodeSnapshot(refused)).toThrow('snapshot.jobs[0].id')
+  })
 })
 
 describe('a change', () => {
@@ -111,6 +124,24 @@ describe('a change', () => {
       operations: [{ op: 'entity-added', entity }],
     })
     expect(Object.keys(change.operations[0]!)).toEqual(['op', 'entity'])
+  })
+
+  it('says where its job is, and refuses a status it does not know', () => {
+    const failed = {
+      version: 43,
+      session: 's1',
+      command: 'c2',
+      operations: [],
+      job: { id: 3, status: 'error', reason: 'not a mesh' },
+    }
+    expect(decodeChange(JSON.stringify(failed))).toEqual(failed)
+    const running = decodeChange(JSON.stringify({ ...failed, job: { id: 3, status: 'running' } }))
+    expect(Object.keys(running.job!)).toEqual(['id', 'status'])
+    const none = decodeChange(JSON.stringify({ ...failed, job: null }))
+    expect(Object.keys(none)).toEqual(['version', 'session', 'command', 'operations'])
+    const paused = JSON.stringify({ ...failed, job: { id: 3, status: 'paused' } })
+    expect(() => decodeChange(paused)).toThrow('change.job.status')
+    expect(refusal(() => decodeChange(paused))).toBe('invalid-message')
   })
 
   it('says where it was refused', () => {

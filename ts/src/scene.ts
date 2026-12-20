@@ -1,19 +1,22 @@
 /**
- * What a change says: the entities of the document or the scene, and what happened to them
- * (docs/protocol.md, Changes and Entities), as the Rust crate's `scene`.
+ * What a change says: the entities of the document or the scene, what happened to them, and the
+ * jobs that commands started (docs/protocol.md, Changes, Jobs and Entities), as the Rust crate's
+ * `scene`.
  *
  * @module
  */
 
 import { DecodeError } from './error.js'
-import type { EntityId, Handle, Version } from './ids.js'
+import type { EntityId, Handle, JobId, Version } from './ids.js'
 import {
   Fields,
   type Read,
   array,
   entityId,
   handle,
+  jobId,
   number,
+  oneOf,
   parseJson,
   record,
   string,
@@ -62,6 +65,28 @@ export interface Change {
   readonly command: string
   /** What happened to the entities, in order. */
   readonly operations: readonly Operation[]
+  /**
+   * The job that the change starts, moves on or finishes, as it is after it; absent for a change
+   * that is no job's. Since 0.1.1: a 0.1.0 reader passes over it.
+   */
+  readonly job?: Job
+}
+
+/**
+ * Where a job is: `pending`, waiting to run; `running`; or finished, as `completed`, `cancelled`
+ * or `error`. It only moves on, and a reader refuses a status it doesn't know.
+ */
+export type JobStatus = 'pending' | 'running' | 'completed' | 'cancelled' | 'error'
+
+/**
+ * Long work that a command started, such as an import, as a change or a snapshot shows it. Its
+ * start and its finish are changes, so a subscriber never misses either.
+ */
+export interface Job {
+  readonly id: JobId
+  readonly status: JobStatus
+  /** With `error`: why, for people. */
+  readonly reason?: string
 }
 
 const transform: Read<Transform> = array(number, 16)
@@ -114,15 +139,27 @@ const operation: Read<Operation> = (value, at) => {
   }
 }
 
+const jobStatus: Read<JobStatus> = oneOf('pending', 'running', 'completed', 'cancelled', 'error')
+
+/** Reads a job. */
+export const readJob: Read<Job> = (value, at) => {
+  const fields = new Fields(value, at)
+  const job = { id: fields.required('id', jobId), status: fields.required('status', jobStatus) }
+  const reason = fields.optional('reason', string)
+  return reason === undefined ? job : { ...job, reason }
+}
+
 /** Reads a change. */
 export const readChange: Read<Change> = (value, at) => {
   const fields = new Fields(value, at)
-  return {
+  const change = {
     version: fields.required('version', version),
     session: fields.required('session', string),
     command: fields.required('command', string),
     operations: fields.required('operations', array(operation)),
   }
+  const job = fields.optional('job', readJob)
+  return job === undefined ? change : { ...change, job }
 }
 
 /** Reads a change from its JSON: text, or its bytes. */

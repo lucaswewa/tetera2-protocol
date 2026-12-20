@@ -1,0 +1,16 @@
+{
+  "message": "server-message",
+  "about": "The UI follows the document. Change 43: a command started job 3, which runs.",
+  "value": {
+    "type": "changes",
+    "changes": [
+      {
+        "version": 43,
+        "session": "s1",
+        "command": "c2",
+        "operations": [],
+        "job": { "id": 3, "status": "running" }
+      }
+    ]
+  }
+}

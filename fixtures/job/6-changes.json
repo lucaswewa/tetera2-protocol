@@ -1,0 +1,27 @@
+{
+  "message": "server-message",
+  "about": "Change 61: job 3 is done, with the mesh it imported. The snapshot said it was running, so its finish isn't missed.",
+  "value": {
+    "type": "changes",
+    "changes": [
+      {
+        "version": 61,
+        "session": "s1",
+        "command": "c2",
+        "operations": [
+          {
+            "op": "entity-added",
+            "entity": {
+              "id": 8,
+              "kind": "mesh",
+              "transform": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+              "material": { "color": [0.8, 0.8, 0.8], "opacity": 1.0 },
+              "data": { "mesh": "303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f" }
+            }
+          }
+        ],
+        "job": { "id": 3, "status": "completed" }
+      }
+    ]
+  }
+}

@@ -28,6 +28,13 @@ Both are integers from 0 to 2<sup>53</sup> − 1, the largest a JavaScript numbe
 - **past 2<sup>53</sup> − 1,** both sides refuse it, as `out-of-range`, so that neither reads a value the other can't. At a million versions a second, 2<sup>53</sup> lasts 285 years.
 - **in JSON, by its value:** `42`, `42.0` and `4.2e1` are all 42, since a JavaScript reader can't tell them apart. A writer writes `42`.
 
+### JobId
+
+Since 0.1.1. A `JobId` names a [job](#jobs): long work that a command started, such as an import. The core gives jobs their ids.
+
+- **Only JSON carries one:** it has no binary form.
+- **An integer from 0 to 2<sup>53</sup> − 1, read by its value,** as an `EntityId` is in JSON. One past it is refused as `invalid-message`.
+
 ## Frames
 
 Every binary message is a frame: a header of 16 bytes, then the kind's own header, its meta, then its body.
@@ -103,9 +110,9 @@ A kind's reader then checks, in this order:
 The subscription's messages are JSON text, one a WebSocket text message.
 
 - **UTF-8, with nothing around the value:** no BOM, nothing after it. Bytes that aren't one JSON value are refused as `invalid-json`.
-- **A message is an object with a `type`,** and its other fields by name. A JSON value that isn't one of the messages is refused as `invalid-message`: a field missing or of the wrong type, a `type` or an `op` the reader doesn't know, a number out of its range.
+- **A message is an object with a `type`,** and its other fields by name. A JSON value that isn't one of the messages is refused as `invalid-message`: a field missing or of the wrong type, a `type`, an `op` or a job's `status` the reader doesn't know, a number out of its range.
 - **A field the reader doesn't know is passed over,** not refused: it's a newer minor's addition. The message decodes to the fields the reader knows.
-- **A `type` or an `op` the reader doesn't know is refused.** A new one is a break, so it needs a new minor, which the subscription negotiates.
+- **A `type`, an `op` or a job's `status` the reader doesn't know is refused.** A new one is a break, so it needs a new minor, which the subscription negotiates.
 - **Numbers:**
   - floats, such as a transform's, are read exactly, as JavaScript reads them. serde_json needs its `float_roundtrip` feature for that;
   - a number past an `f64` is refused as `invalid-json`, as serde_json refuses it.
@@ -165,6 +172,7 @@ A change is what one command did to the topic, at the version it made:
 | `session` | the session that sent the command |
 | `command` | the command's id: it flows into its jobs, changes and data (ADR-0002, decision 8) |
 | `operations` | what happened to the entities, in order |
+| `job` | since 0.1.1, with a job's start, a step of it or its finish: the [job](#jobs), as it is after the change. Absent, or `null`, otherwise |
 
 | `op` | Fields | |
 |---|---|---|
@@ -173,6 +181,25 @@ A change is what one command did to the topic, at the version it made:
 | `transform-changed` | `id`, `transform` | |
 | `material-changed` | `id`, `material` | |
 | `data-changed` | `id`, `data` | the entity's handles, all of them |
+
+### Jobs
+
+Since 0.1.1. A job is long work that a command started, such as an import ([ADR-0002](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0002-the-control-and-data-planes.md), decision 2). The core gives it a [`JobId`](#jobid) at once, and its start and its finish are changes, so a subscriber never misses either: a [snapshot](#snapshots) lists the jobs not finished at its version.
+
+```json
+{ "id": 3, "status": "error", "reason": "not a mesh: no PLY header" }
+```
+
+| Field | |
+|---|---|
+| `id` | its `JobId` |
+| `status` | `pending`, waiting to run; `running`; or, once it has finished, `completed`, `cancelled` or `error` |
+| `reason` | with `error`: why, for people |
+
+- **A job's changes are its command's, at versions of their own:** each carries the `session` and the `command` that started the job, and says where the job is after it. Its `operations` are what happened to the entities at that version: the change that completes an import adds what it imported.
+- **Its status only moves on:** from `pending` to `running`, and from either to one of the three that finish it. No change names a finished job again.
+- **A status the reader doesn't know is refused,** as an `op` is: a new one is a break.
+- **Its progress isn't a change.** ADR-0002 coalesces progress, and a change is reliable.
 
 ### Entities
 
@@ -188,11 +215,18 @@ The renderer clamps a colour or an opacity past 0 to 1; the decoders don't refus
 
 ### Snapshots
 
-A snapshot is content, JSON text under its handle: the topic's entities at a version.
+A snapshot is content, JSON text under its handle: the topic's entities at a version, and since 0.1.1 its jobs.
 
 ```json
-{ "topic": "scene", "version": 50, "entities": [] }
+{ "topic": "doc", "version": 50, "entities": [], "jobs": [{ "id": 3, "status": "running" }] }
 ```
+
+| Field | |
+|---|---|
+| `topic` | `doc` or `scene` |
+| `version` | its version |
+| `entities` | its [entities](#entities) |
+| `jobs` | since 0.1.1: the [jobs](#jobs) not finished at its version, `pending` or `running`. Absent, `null` or empty when there are none, as in a 0.1.0 core's snapshots |
 
 ## The data socket
 

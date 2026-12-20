@@ -4,6 +4,27 @@ All notable changes to tetera2-protocol are recorded here, in the format of [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
+Jobs, which the core needs for its phase C2.7: an addition to the protocol `0.1`, which 0.1.0's readers pass over. It speaks the protocol `0.1`, as 0.1.0 does.
+
+- **The crate** is a git dependency on the tag `v0.1.1`, and **the package** the release's tarball, `tetera2-protocol-0.1.1.tgz`.
+
+### Added
+
+- **A `JobId`,** the core's name for a job: long work that a command started, such as an import. At most 2<sup>53</sup> − 1, as an `EntityId` is; only JSON carries one.
+- **A change's `job`:** the job that the change starts, moves on or finishes, as it is after it. That's its id, its status, `pending`, `running`, `completed`, `cancelled` or `error`, and with `error` its reason. A reader refuses a status it doesn't know.
+- **A snapshot's `jobs`:** the jobs not finished at its version. So a client that subscribes again learns which are still running, and doesn't miss their finish.
+- **The fixtures,** 17 more:
+  - a job at each status;
+  - what a reader passes over in a job, and what it refuses;
+  - a snapshot's jobs;
+  - a story: a job that finishes after the UI has resynced.
+
+### Changed
+
+- **In Rust, `Change` and `Snapshot` have a field more each,** `job` and `jobs`, both `Option`s. Code that builds one with a struct literal adds `job: None` or `jobs: None`. In TypeScript, both are optional.
+
 ## [0.1.0] - 2026-12-19
 
 The first release: the names every message uses, the frame every binary message is, the subscription's messages, the data socket's frames, and meshes, as [`docs/protocol.md`](https://github.com/lucaswewa/tetera2-protocol/blob/v0.1.0/docs/protocol.md) describes them. It speaks the protocol `0.1`.
@@ -32,5 +53,6 @@ The first release: the names every message uses, the frame every binary message 
   - an exchange on the data socket, by priority, with a cancellation;
   - a small mesh, in two levels and three clusters.
 
-[Unreleased]: https://github.com/lucaswewa/tetera2-protocol/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/lucaswewa/tetera2-protocol/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/lucaswewa/tetera2-protocol/releases/tag/v0.1.1
 [0.1.0]: https://github.com/lucaswewa/tetera2-protocol/releases/tag/v0.1.0

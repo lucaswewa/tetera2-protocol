@@ -1,0 +1,11 @@
+{
+  "message": "change",
+  "about": "Job 3 runs, at version 44: its change carries the command that started it.",
+  "value": {
+    "version": 44,
+    "session": "s1",
+    "command": "c2",
+    "operations": [],
+    "job": { "id": 3, "status": "running" }
+  }
+}

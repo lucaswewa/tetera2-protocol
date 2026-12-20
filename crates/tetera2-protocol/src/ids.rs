@@ -1,4 +1,4 @@
-//! The names every other message uses: [`Handle`], [`EntityId`] and [`Version`]
+//! The names every other message uses: [`Handle`], [`EntityId`], [`Version`] and [`JobId`]
 //! (`docs/protocol.md`, Names).
 
 use std::fmt;
@@ -123,7 +123,7 @@ impl de::Visitor<'_> for SafeInteger {
     }
 }
 
-/// An integer from 0 to [`MAX_SAFE`]: in binary a little-endian `u64`, in JSON a number.
+/// An integer from 0 to [`MAX_SAFE`], in JSON a number.
 macro_rules! safe_integer {
     ($(#[$doc:meta])* $name:ident) => {
         $(#[$doc])*
@@ -147,19 +147,6 @@ macro_rules! safe_integer {
             /// Its value.
             pub const fn get(self) -> u64 {
                 self.0
-            }
-
-            /// Reads one in binary from all of `bytes`: exactly 8 of them.
-            pub fn decode(bytes: &[u8]) -> Result<Self, DecodeError> {
-                let mut reader = Reader::new(bytes);
-                let value = $name::new(reader.u64()?)?;
-                reader.finish()?;
-                Ok(value)
-            }
-
-            /// Its 8 bytes in binary.
-            pub const fn encode(self) -> [u8; 8] {
-                self.0.to_le_bytes()
             }
         }
 
@@ -192,15 +179,45 @@ macro_rules! safe_integer {
     };
 }
 
+/// A [`safe_integer`] in binary too: a little-endian `u64`.
+macro_rules! in_binary {
+    ($name:ident) => {
+        impl $name {
+            /// Reads one in binary from all of `bytes`: exactly 8 of them.
+            pub fn decode(bytes: &[u8]) -> Result<Self, DecodeError> {
+                let mut reader = Reader::new(bytes);
+                let value = $name::new(reader.u64()?)?;
+                reader.finish()?;
+                Ok(value)
+            }
+
+            /// Its 8 bytes in binary.
+            pub const fn encode(self) -> [u8; 8] {
+                self.0.to_le_bytes()
+            }
+        }
+    };
+}
+
 safe_integer! {
     /// An entity of the document. The core gives entities their ids.
     EntityId
 }
 
+in_binary!(EntityId);
+
 safe_integer! {
     /// The document's version, which only goes up: every change, query result and
     /// acknowledgement carries one.
     Version
+}
+
+in_binary!(Version);
+
+safe_integer! {
+    /// A job: long work that a command started, such as an import. The core gives jobs their
+    /// ids. Only JSON carries one: it has no binary form.
+    JobId
 }
 
 impl Version {
@@ -284,6 +301,10 @@ mod tests {
         let id = EntityId::new(42).unwrap();
         assert_eq!(serde_json::to_string(&id).unwrap(), "42");
         assert_eq!(serde_json::from_str::<EntityId>("42").unwrap(), id);
+        let job = JobId::new(3).unwrap();
+        assert_eq!(serde_json::to_string(&job).unwrap(), "3");
+        assert_eq!(serde_json::from_str::<JobId>("3.0").unwrap(), job);
+        assert!(serde_json::from_str::<JobId>("9007199254740992").is_err());
         assert_eq!(
             serde_json::from_str::<Version>("9007199254740991").unwrap(),
             Version::MAX

@@ -1,0 +1,5 @@
+{
+  "message": "snapshot",
+  "about": "No jobs, as an empty list: read as it is.",
+  "value": { "topic": "doc", "version": 50, "entities": [], "jobs": [] }
+}
