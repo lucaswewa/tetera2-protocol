@@ -28,13 +28,13 @@ Each release is a tag, `v<version>`, with its GitHub release: [`CHANGELOG.md`](C
 
   ```toml
   [dependencies]
-  tetera2-protocol = { git = "https://github.com/lucaswewa/tetera2-protocol", tag = "v0.1.0" }
+  tetera2-protocol = { git = "https://github.com/lucaswewa/tetera2-protocol", tag = "v0.1.1" }
   ```
 
 - **The package,** as the release's tarball, which its `SHA256SUMS` lists. npm records its integrity hash in the lockfile:
 
   ```powershell
-  npm install https://github.com/lucaswewa/tetera2-protocol/releases/download/v0.1.0/tetera2-protocol-0.1.0.tgz
+  npm install https://github.com/lucaswewa/tetera2-protocol/releases/download/v0.1.1/tetera2-protocol-0.1.1.tgz
   ```
 
 ## Setting up
@@ -80,4 +80,4 @@ Windows 11 on x86_64 only (CLAUDE.md).
 
 ## Status
 
-**0.1.0** ([`CHANGELOG.md`](CHANGELOG.md)): the names and the frame every message uses, the subscription and what a change says, the data socket's frames, which ask for content, cancel it and bring it back, the mesh codec, and meshes, in levels of detail and clusters: [`docs/protocol.md`](docs/protocol.md). Next, in the plan's milestone 3, mesh chunks gain edges, for snapping and wide lines, and their parts' ids, for picking.
+**0.1.1** ([`CHANGELOG.md`](CHANGELOG.md)): the names and the frame every message uses, the subscription and what a change says, the jobs that commands start, the data socket's frames, which ask for content, cancel it and bring it back, the mesh codec, and meshes, in levels of detail and clusters: [`docs/protocol.md`](docs/protocol.md). Next, in the plan's milestone 3, mesh chunks gain edges, for snapping and wide lines, and their parts' ids, for picking.

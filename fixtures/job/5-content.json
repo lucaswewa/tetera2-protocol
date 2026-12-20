@@ -1,0 +1,20 @@
+{
+  "message": "snapshot",
+  "about": "The snapshot's content: one mesh, and job 3, still running at version 60.",
+  "value": {
+    "topic": "doc",
+    "version": 60,
+    "entities": [
+      {
+        "id": 7,
+        "kind": "mesh",
+        "transform": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+        "material": { "color": [0.8, 0.8, 0.8], "opacity": 1.0 },
+        "data": { "mesh": "303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f" }
+      }
+    ],
+    "jobs": [
+      { "id": 3, "status": "running" }
+    ]
+  }
+}

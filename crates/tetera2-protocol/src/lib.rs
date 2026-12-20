@@ -3,7 +3,7 @@
 //!
 //! - **No I/O:** the crate only reads and writes the bytes it is given, so the renderer can use it
 //!   in wasm.
-//! - **The names** every message uses: [`Handle`], [`EntityId`] and [`Version`].
+//! - **The names** every message uses: [`Handle`], [`EntityId`], [`Version`] and [`JobId`].
 //! - **Every binary message is a [`Frame`]:** a header with a magic, a kind, a version and the
 //!   lengths of its meta and its body (`docs/protocol.md`).
 //! - **The subscription's messages,** JSON as serde reads and writes it: [`subscription`] for
@@ -34,4 +34,4 @@ pub mod subscription;
 
 pub use error::DecodeError;
 pub use frame::Frame;
-pub use ids::{EntityId, Handle, MAX_SAFE, Version};
+pub use ids::{EntityId, Handle, JobId, MAX_SAFE, Version};

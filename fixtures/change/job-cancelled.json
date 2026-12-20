@@ -1,0 +1,11 @@
+{
+  "message": "change",
+  "about": "Job 4 was cancelled before it was done.",
+  "value": {
+    "version": 46,
+    "session": "s2",
+    "command": "c5",
+    "operations": [],
+    "job": { "id": 4, "status": "cancelled" }
+  }
+}

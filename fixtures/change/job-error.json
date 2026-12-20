@@ -1,0 +1,11 @@
+{
+  "message": "change",
+  "about": "Job 5 failed: its reason says why, for people.",
+  "value": {
+    "version": 47,
+    "session": "s1",
+    "command": "c6",
+    "operations": [],
+    "job": { "id": 5, "status": "error", "reason": "not a mesh: no PLY header" }
+  }
+}

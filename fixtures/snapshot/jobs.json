@@ -1,0 +1,13 @@
+{
+  "message": "snapshot",
+  "about": "Since 0.1.1: the document at version 50, and the jobs not finished at it: 3 running, 4 waiting.",
+  "value": {
+    "topic": "doc",
+    "version": 50,
+    "entities": [],
+    "jobs": [
+      { "id": 3, "status": "running" },
+      { "id": 4, "status": "pending" }
+    ]
+  }
+}

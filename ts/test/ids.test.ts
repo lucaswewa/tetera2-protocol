@@ -13,6 +13,7 @@ import {
   nextVersion,
   parseHandle,
   toEntityId,
+  toJobId,
   toVersion,
 } from '../src/index.js'
 import { refusal } from './refusal.js'
@@ -71,7 +72,12 @@ describe('ids and versions', () => {
         refusal(() => toEntityId(value)),
         String(value),
       ).toBe('out-of-range')
+      expect(
+        refusal(() => toJobId(value)),
+        String(value),
+      ).toBe('out-of-range')
     }
+    expect(toJobId(-0)).toBe(0)
   })
 
   it('go up by one, until the last', () => {

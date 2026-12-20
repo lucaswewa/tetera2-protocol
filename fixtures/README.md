@@ -38,7 +38,7 @@ Each way bytes can be wrong has a code, the same on both sides: `DecodeError::co
 | `invalid-handle` | are a handle's text that isn't 64 lowercase hex digits |
 | `unknown-value` | hold a value its field doesn't have: a response's status that isn't one, or padding that isn't zero |
 | `invalid-json` | aren't one JSON value in UTF-8 |
-| `invalid-message` | are JSON, but not the message: a field missing or of the wrong type, a `type` or an `op` the reader doesn't know, a number out of its range |
+| `invalid-message` | are JSON, but not the message: a field missing or of the wrong type, a `type`, an `op` or a job's `status` the reader doesn't know, a number out of its range |
 
 Rust's crate has no JSON reader of its own: serde_json reads its types, and the harness gives its errors these two codes, as [`docs/protocol.md`](../docs/protocol.md) says.
 

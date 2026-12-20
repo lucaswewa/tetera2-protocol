@@ -2,11 +2,12 @@
  * tetera2's data plane in TypeScript: the messages the core, the renderer and the devices send
  * each other as bytes (tetera2's ADR-0002), as the Rust crate `tetera2-protocol` reads them.
  *
- * - **The names** every message uses: {@link Handle}, {@link EntityId} and {@link Version}.
+ * - **The names** every message uses: {@link Handle}, {@link EntityId}, {@link Version} and
+ *   {@link JobId}.
  * - **Every binary message is a {@link Frame}:** a header with a magic, a kind, a version and the
  *   lengths of its meta and its body (docs/protocol.md).
  * - **The subscription's messages,** JSON, read and checked: subscribing, resuming and resyncing,
- *   and what a change says.
+ *   what a change says, and the jobs that commands started.
  * - **The data socket's frames,** read and written: requests, cancellations and responses. Its
  *   client is the renderer's, in Rust, so this package keeps no account of requests in flight.
  * - **Meshes' frames,** read and written: a mesh's levels of detail and their clusters, and each
@@ -39,6 +40,7 @@ export {
   MAX_SAFE,
   type EntityId,
   type Handle,
+  type JobId,
   type Version,
   decodeEntityId,
   decodeHandle,
@@ -50,6 +52,7 @@ export {
   nextVersion,
   parseHandle,
   toEntityId,
+  toJobId,
   toVersion,
 } from './ids.js'
 export {
@@ -70,6 +73,8 @@ export {
   type Change,
   type Data,
   type Entity,
+  type Job,
+  type JobStatus,
   type Material,
   type Operation,
   type Transform,

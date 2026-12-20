@@ -1,6 +1,7 @@
 /**
- * The names every other message uses: {@link Handle}, {@link EntityId} and {@link Version}
- * (docs/protocol.md, Names), as the Rust crate's `Handle`, `EntityId` and `Version`.
+ * The names every other message uses: {@link Handle}, {@link EntityId}, {@link Version} and
+ * {@link JobId} (docs/protocol.md, Names), as the Rust crate's `Handle`, `EntityId`, `Version`
+ * and `JobId`.
  *
  * @module
  */
@@ -12,6 +13,7 @@ import { Reader } from './read.js'
 declare const handle: unique symbol
 declare const entityId: unique symbol
 declare const version: unique symbol
+declare const jobId: unique symbol
 
 /**
  * Data's name, the BLAKE3 hash of its bytes, as its text: 64 lowercase hex digits. Only
@@ -27,6 +29,12 @@ export type EntityId = number & { readonly [entityId]: true }
  * acknowledgement carries one.
  */
 export type Version = number & { readonly [version]: true }
+
+/**
+ * A job, from 0 to 2^53 − 1: long work that a command started, such as an import. The core gives
+ * jobs their ids. Only JSON carries one: it has no binary form.
+ */
+export type JobId = number & { readonly [jobId]: true }
 
 /** A handle's length in bytes. */
 export const HANDLE_LENGTH = 32
@@ -123,6 +131,11 @@ export function decodeVersion(bytes: Uint8Array): Version {
 /** A version's 8 bytes in binary. */
 export function encodeVersion(version: Version): Uint8Array {
   return encodeSafe(version)
+}
+
+/** `value` as a job's id, if it is an integer from 0 to 2^53 − 1. */
+export function toJobId(value: number | bigint): JobId {
+  return safe(value) as JobId
 }
 
 /** The version after `version`; `undefined` after the last. */

@@ -1,0 +1,5 @@
+{
+  "message": "client-message",
+  "about": "The UI subscribes again, since 43, the last it applied.",
+  "value": { "type": "subscribe", "topic": "doc", "since": 43, "protocol": "0.1" }
+}

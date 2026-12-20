@@ -8,7 +8,7 @@
 import { DecodeError } from './error.js'
 import type { Handle, Version } from './ids.js'
 import { Fields, type Read, array, handle, oneOf, parseJson, string, version } from './json.js'
-import { type Change, type Entity, readChange, readEntity } from './scene.js'
+import { type Change, type Entity, type Job, readChange, readEntity, readJob } from './scene.js'
 
 /** The protocol's version this package speaks: its release's major and minor. */
 export const PROTOCOL = '0.1'
@@ -57,6 +57,11 @@ export interface Snapshot {
   readonly topic: Topic
   readonly version: Version
   readonly entities: readonly Entity[]
+  /**
+   * The jobs not finished at its version: `pending` or `running`. Absent, or empty, when there
+   * are none. Since 0.1.1: a 0.1.0 reader passes over it.
+   */
+  readonly jobs?: readonly Job[]
 }
 
 const topic: Read<Topic> = oneOf('doc', 'scene')
@@ -117,9 +122,11 @@ export function decodeServerMessage(input: string | Uint8Array): ServerMessage {
 /** Reads a snapshot's content, from its JSON: text, or its bytes. */
 export function decodeSnapshot(input: string | Uint8Array): Snapshot {
   const fields = new Fields(parseJson(input), 'snapshot')
-  return {
+  const snapshot = {
     topic: fields.required('topic', topic),
     version: fields.required('version', version),
     entities: fields.required('entities', array(readEntity)),
   }
+  const jobs = fields.optional('jobs', array(readJob))
+  return jobs === undefined ? snapshot : { ...snapshot, jobs }
 }

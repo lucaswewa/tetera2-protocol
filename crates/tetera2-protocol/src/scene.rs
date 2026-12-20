@@ -1,11 +1,12 @@
-//! What a change says: the entities of the document or the scene, and what happened to them
-//! (`docs/protocol.md`, Changes and Entities). JSON, read and written with serde.
+//! What a change says: the entities of the document or the scene, what happened to them, and the
+//! jobs that commands started (`docs/protocol.md`, Changes, Jobs and Entities). JSON, read and
+//! written with serde.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{EntityId, Handle, Version};
+use crate::{EntityId, Handle, JobId, Version};
 
 /// Where an entity is: a 4 × 4 matrix of `f64`, column by column.
 pub type Transform = [f64; 16];
@@ -48,6 +49,40 @@ pub struct Change {
     pub command: String,
     /// What happened to the entities, in order.
     pub operations: Vec<Operation>,
+    /// The job that the change starts, moves on or finishes, as it is after it; `None` for a
+    /// change that is no job's. Since 0.1.1: a 0.1.0 reader passes over it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub job: Option<Job>,
+}
+
+/// Long work that a command started, such as an import, as a change or a snapshot shows it.
+/// Its start and its finish are changes, so a subscriber never misses either.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Job {
+    /// Its id.
+    pub id: JobId,
+    /// Where it is.
+    pub status: JobStatus,
+    /// With [`JobStatus::Error`]: why, for people.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+/// Where a job is. It only moves on: from pending to running, and from either to one of the
+/// three that finish it. A reader refuses a status it doesn't know.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum JobStatus {
+    /// Waiting to run.
+    Pending,
+    /// Running.
+    Running,
+    /// Finished: done.
+    Completed,
+    /// Finished: cancelled before it was done.
+    Cancelled,
+    /// Finished: it failed, and its `reason` says why.
+    Error,
 }
 
 /// What happened to one entity. Its `op` names it, and a reader refuses one it doesn't know.
@@ -141,9 +176,42 @@ mod tests {
                 },
                 Operation::EntityRemoved { id: entity.id },
             ],
+            job: None,
         };
         let text = serde_json::to_string(&change).unwrap();
+        assert!(!text.contains("job"), "no job, no field: {text}");
         assert_eq!(serde_json::from_str::<Change>(&text).unwrap(), change);
+    }
+
+    #[test]
+    fn a_change_says_where_its_job_is() {
+        let failed = Change {
+            version: Version::new(43).unwrap(),
+            session: "s1".into(),
+            command: "c2".into(),
+            operations: Vec::new(),
+            job: Some(Job {
+                id: JobId::new(3).unwrap(),
+                status: JobStatus::Error,
+                reason: Some("not a mesh".into()),
+            }),
+        };
+        let json = json!({
+            "version": 43, "session": "s1", "command": "c2", "operations": [],
+            "job": { "id": 3, "status": "error", "reason": "not a mesh" },
+        });
+        assert_eq!(serde_json::to_value(&failed).unwrap(), json);
+        assert_eq!(serde_json::from_value::<Change>(json).unwrap(), failed);
+
+        let running = json!({ "id": 3, "status": "running" });
+        let job: Job = serde_json::from_value(running.clone()).unwrap();
+        assert_eq!(
+            (job.status, job.reason.as_deref()),
+            (JobStatus::Running, None)
+        );
+        assert_eq!(serde_json::to_value(&job).unwrap(), running);
+        let paused = json!({ "id": 3, "status": "paused" });
+        assert!(serde_json::from_value::<Job>(paused).is_err());
     }
 
     #[test]

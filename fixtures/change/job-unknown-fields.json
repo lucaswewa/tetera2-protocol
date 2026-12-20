@@ -1,0 +1,11 @@
+{
+  "message": "change",
+  "about": "Fields this reader doesn't know, in a job: passed over.",
+  "value": {
+    "version": 44,
+    "session": "s1",
+    "command": "c2",
+    "operations": [],
+    "job": { "id": 3, "status": "running" }
+  }
+}

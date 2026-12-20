@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::scene::{Change, Entity};
+use crate::scene::{Change, Entity, Job};
 use crate::{Handle, Version};
 
 /// The protocol's version this crate speaks: its release's major and minor.
@@ -82,6 +82,10 @@ pub struct Snapshot {
     pub version: Version,
     /// Its entities.
     pub entities: Vec<Entity>,
+    /// The jobs not finished at its version: pending or running. `None`, or empty, when there
+    /// are none. Since 0.1.1: a 0.1.0 reader passes over it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jobs: Option<Vec<Job>>,
 }
 
 #[cfg(test)]
@@ -147,6 +151,23 @@ mod tests {
         };
         let json = serde_json::to_value(&invalid).unwrap();
         assert!(json.get("supported").is_none());
+    }
+
+    #[test]
+    fn a_snapshot_lists_its_jobs_only_when_it_says() {
+        let json = json!({ "topic": "doc", "version": 50, "entities": [] });
+        let without: Snapshot = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(without.jobs, None);
+        assert_eq!(serde_json::to_value(&without).unwrap(), json);
+        let null = json!({ "topic": "doc", "version": 50, "entities": [], "jobs": null });
+        assert_eq!(serde_json::from_value::<Snapshot>(null).unwrap(), without);
+        let running = json!({
+            "topic": "doc", "version": 50, "entities": [],
+            "jobs": [{ "id": 3, "status": "running" }],
+        });
+        let with: Snapshot = serde_json::from_value(running.clone()).unwrap();
+        assert_eq!(with.jobs.as_ref().map(Vec::len), Some(1));
+        assert_eq!(serde_json::to_value(&with).unwrap(), running);
     }
 
     #[test]
